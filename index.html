@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI辅助牛顿环实验教学平台</title>
+  <meta name="description" content="AI辅助牛顿环实验 — 预习·仿真·测量·分析·评估">
+  <meta name="theme-color" content="#2864ad">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="牛顿环AI">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg">
+  <link rel="apple-touch-icon" href="./icon-192.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <div>
+          <h1>牛顿环 AI 实验平台</h1>
+          <p>预习 · 仿真 · 测量 · 分析 · 评估</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" data-view="assistant" title="AI助教"><span>问</span>AI助教</button>
+        <button class="nav-tab" data-view="simulation" title="干涉仿真"><span>仿</span>干涉仿真</button>
+        <button class="nav-tab" data-view="vision" title="图像识别"><span>视</span>图像识别</button>
+        <button class="nav-tab" data-view="data" title="数据拟合"><span>算</span>数据拟合</button>
+        <button class="nav-tab" data-view="library" title="样本库"><span>库</span>样本库</button>
+        <button class="nav-tab" data-view="report" title="报告中心"><span>报</span>报告中心</button>
+        <button class="nav-tab" data-view="teacher" title="教师视图"><span>管</span>教师视图</button>
+      </nav>
+      <div class="status-panel">
+        <div>
+          <strong id="kbCount">8</strong>
+          <span>知识片段</span>
+        </div>
+        <div>
+          <strong id="analysisCount">0</strong>
+          <span>分析记录</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">AI-assisted physics lab</p>
+          <h2 id="viewTitle">AI实验助教</h2>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="seedDataBtn" title="填入示例数据" aria-label="填入示例数据">↺</button>
+          <button class="icon-btn" id="exportStateBtn" title="导出当前记录" aria-label="导出当前记录">⇩</button>
+        </div>
+      </header>
+
+      <section class="view active" id="assistant">
+        <div class="split-layout">
+          <section class="panel chat-panel">
+            <div class="panel-head">
+              <h3>实验问答</h3>
+              <span class="pill">RAG本地知识库</span>
+            </div>
+            <div class="chat-log" id="chatLog" aria-live="polite"></div>
+            <form class="chat-input" id="chatForm">
+              <input id="questionInput" type="text" autocomplete="off" placeholder="输入问题，例如：为什么中心是暗斑？">
+              <button type="submit">发送</button>
+            </form>
+          </section>
+          <aside class="panel">
+            <div class="panel-head">
+              <h3>快捷问题</h3>
+            </div>
+            <div class="quick-grid" id="quickQuestions"></div>
+            <div class="note-box">
+              <strong>回答策略</strong>
+              <p>先检索实验知识片段，再生成带引用的解释；未覆盖的问题会提示需要教师补充资料。</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="simulation">
+        <div class="sim-grid">
+          <section class="panel sim-stage">
+            <div class="panel-head">
+              <h3>牛顿环仿真</h3>
+              <span class="pill" id="simSummary">R=1.00 m · λ=589.3 nm</span>
+            </div>
+            <canvas id="ringsCanvas" width="760" height="760" aria-label="牛顿环仿真图"></canvas>
+          </section>
+          <aside class="panel controls">
+            <h3>参数调节</h3>
+            <label>曲率半径 R / m <output id="radiusOut">1.00</output><input id="radiusSlider" type="range" min="0.3" max="3" step="0.05" value="1"></label>
+            <label>波长 λ / nm <output id="lambdaOut">589.3</output><input id="lambdaSlider" type="range" min="430" max="680" step="1" value="589"></label>
+            <label>空气膜偏移 <output id="offsetOut">0</output><input id="offsetSlider" type="range" min="0" max="80" step="1" value="0"></label>
+            <label>噪声水平 <output id="noiseOut">8%</output><input id="noiseSlider" type="range" min="0" max="40" step="1" value="8"></label>
+            <div class="calc-box">
+              <span>暗环公式</span>
+              <strong>D<sub>m</sub><sup>2</sup> = 4Rλm</strong>
+              <p id="ringSpacingText"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="vision">
+        <div class="split-layout">
+          <section class="panel vision-panel">
+            <div class="panel-head">
+              <h3>图像识别测量</h3>
+              <div class="head-actions">
+                <span class="pill" id="visionModePill">静态分析</span>
+                <button class="small-btn" id="saveSampleBtn" title="保存当前图片和识别结果到样本库">💾 保存样本</button>
+                <button class="small-btn secondary" id="gridToggleBtn" title="坐标网格">🧭 网格</button>
+                <button class="small-btn" id="calibrateBtn">📏 标定</button>
+                <button class="small-btn" id="webcamToggleBtn">📷 开启摄像头</button>
+                <button class="small-btn secondary" id="correctModeBtn" title="拖拽修正圆心和环纹">✏️ 修正</button>
+              </div>
+            </div>
+            <div class="correction-bar" id="correctionBar" style="display:none">
+              <span>✏️ 修正模式：拖拽圆心或环纹调整位置 · 点击空白处添加环 · 右键环纹删除</span>
+              <button class="small-btn" id="saveCorrectionBtn">💾 保存修正</button>
+              <button class="small-btn secondary" id="cancelCorrectionBtn">取消</button>
+            </div>
+            <div class="upload-zone" id="uploadZone">
+              <input id="imageInput" type="file" accept="image/*">
+              <p>拖入或选择牛顿环图片</p>
+              <button type="button" id="useSimImageBtn">使用当前仿真图</button>
+            </div>
+            <div class="webcam-status" id="webcamStatus" style="display:none">
+              <span class="live-dot"></span>
+              <span id="webcamInfo">摄像头未启动</span>
+            </div>
+            <div class="calibration-bar" id="calibrationBar" style="display:none">
+              <span>📏 点击第一个点 → 点击第二个点 → 自动连线</span>
+              <span id="calibrationDist">-- px</span>
+              <label class="thickness-label">线宽 <input id="lineThicknessSlider" type="range" min="1" max="8" value="3"> <output id="thicknessOut">3</output></label>
+              <button class="small-btn" id="calibrationDoneBtn">确认</button>
+              <button class="small-btn secondary" id="calibrationCancelBtn">取消</button>
+            </div>
+            <video id="webcamVideo" autoplay playsinline muted style="display:none"></video>
+            <canvas id="visionCanvas" width="720" height="520" aria-label="图像识别结果"></canvas>
+            <div class="vision-overlay" id="visionOverlay">
+              <div class="overlay-stat" id="overlaySharpness">--</div>
+              <div class="overlay-stat" id="overlayRings">--</div>
+            </div>
+          </section>
+          <aside class="panel">
+            <h3>识别结果</h3>
+            <div id="calibrationStatus" class="cal-status">
+              <span>📏 标尺：<strong id="pixelScaleDisplay">未标定</strong></span>
+              <button class="small-btn secondary" id="resetCalibrationBtn" style="display:none">重置</button>
+            </div>
+            <div class="metric-list" id="visionMetrics"></div>
+            <div class="table-wrap compact">
+              <table>
+                <thead><tr><th>第m个</th><th>半径(px)</th><th>直径(mm)</th></tr></thead>
+                <tbody id="ringsTableBody"></tbody>
+              </table>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="data">
+        <div class="data-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>实验数据</h3>
+              <button class="small-btn" id="addRowBtn">新增行</button>
+            </div>
+            <div class="form-row">
+              <label>波长 / nm<input id="dataLambda" type="number" value="589.3" step="0.1"></label>
+              <label>理论R / m<input id="refR" type="number" value="1.02" step="0.01"></label>
+              <label>标尺 mm/px<input id="pixelScale" type="number" value="0.01" step="0.001"></label>
+              <label>测量方式
+                <select id="dataMode">
+                  <option value="diameter">直径 D / mm</option>
+                  <option value="positions">左右读数 / mm</option>
+                </select>
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table id="dataTable">
+                <thead id="dataHead"></thead>
+                <tbody id="dataBody"></tbody>
+              </table>
+            </div>
+            <div class="button-row">
+              <button id="fitBtn">最小二乘拟合</button>
+              <button id="diffBtn" class="secondary">计算半径 R</button>
+              <button id="importVisionBtn" class="secondary">导入识别结果</button>
+              <select id="sampleImportSelect" class="small-btn" style="min-height:32px;padding:0 8px;font-size:13px;max-width:180px">
+                <option value="">📚 从样本库导入…</option>
+              </select>
+              <button id="sampleImportBtn" class="small-btn">📥 导入选中</button>
+              <button id="exportCsvBtn" class="small-btn">📄 导出表格</button>
+              <button id="exportChartBtn" class="small-btn">📷 导出图片</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>拟合与诊断</h3>
+              <span class="pill" id="fitQuality">等待计算</span>
+            </div>
+            <canvas id="fitCanvas" width="760" height="420" aria-label="拟合图"></canvas>
+            <div class="metric-list" id="fitMetrics"></div>
+            <div class="diagnosis deep" id="diagnosisBox"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="library">
+        <div class="split-layout">
+          <section class="panel library-grid-panel">
+            <div class="panel-head">
+              <h3>图片样本库</h3>
+              <div class="head-actions">
+                <span class="pill" id="sampleCountPill">0 个样本</span>
+                <button class="small-btn" id="exportDatasetBtn">📦 导出数据集</button>
+                <button class="small-btn secondary" id="importImagesBtn">📁 批量导入</button>
+              </div>
+            </div>
+            <input id="batchImageInput" type="file" accept="image/*" multiple style="display:none">
+            <div class="library-grid" id="libraryGrid">
+              <div class="library-empty">
+                <strong>样本库为空</strong>
+                <p>在「图像识别」中分析图片后，点击「保存到样本库」来收集数据。</p>
+              </div>
+            </div>
+          </section>
+          <aside class="panel library-sidebar" id="librarySidebar">
+            <div class="panel-head">
+              <h3>样本详情</h3>
+              <span class="pill" id="detailSource">--</span>
+            </div>
+            <div class="library-detail" id="libraryDetail">
+              <p style="color:var(--muted)">点击左侧样本查看详情与标注工具</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="report">
+        <div class="split-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>实验报告草稿</h3>
+              <button class="small-btn" id="generateReportBtn">生成报告</button>
+            </div>
+            <textarea id="reportText" spellcheck="false"></textarea>
+          </section>
+          <aside class="panel">
+            <h3>评分建议</h3>
+            <div class="score-card">
+              <strong id="scoreValue">--</strong>
+              <span>综合得分</span>
+            </div>
+            <div id="rubricList" class="rubric-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="teacher">
+        <div class="teacher-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>知识库管理</h3>
+              <button class="small-btn" id="addKnowledgeBtn">加入知识</button>
+            </div>
+            <textarea id="knowledgeInput" placeholder="补充一条实验知识、常见问题或评分规则..."></textarea>
+            <div id="knowledgeList" class="knowledge-list"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>课堂看板</h3>
+              <span class="pill">本机记录</span>
+            </div>
+            <div class="dashboard-grid">
+              <div><strong id="dashQuestions">0</strong><span>提问数</span></div>
+              <div><strong id="dashFits">0</strong><span>拟合次数</span></div>
+              <div><strong id="dashReports">0</strong><span>报告数</span></div>
+              <div><strong id="dashAvgR">--</strong><span>最近R</span></div>
+            </div>
+            <div class="timeline" id="activityTimeline"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js?v=10"></script>
+
+  <!-- PWA install prompt -->
+  <div class="install-banner" id="installBanner" style="display:none">
+    <div>
+      <strong>添加到主屏幕</strong>
+      <span>快速访问，支持离线使用</span>
+    </div>
+    <button id="installBtn">安装</button>
+    <button id="dismissInstallBtn" class="secondary">×</button>
+  </div>
+
+  <script>
+    // Aggressively clear ALL service workers and caches on load
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        registrations.forEach(function(reg) { reg.unregister(); });
+      });
+    }
+    // Then register our SW after clearing
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    // Install prompt
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBanner").style.display = "flex";
+    });
+    document.getElementById("installBtn").addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") document.getElementById("installBanner").style.display = "none";
+        deferredPrompt = null;
+      }
+    });
+    document.getElementById("dismissInstallBtn").addEventListener("click", () => {
+      document.getElementById("installBanner").style.display = "none";
+    });
+    window.addEventListener("appinstalled", () => {
+      document.getElementById("installBanner").style.display = "none";
+    });
+  </script>
+</body>
+</html>
