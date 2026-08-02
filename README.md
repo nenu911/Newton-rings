@@ -63,8 +63,10 @@ build.bat
 
 ```
 .
+├── preview/                # 牛顿环交互式可视化预习页面
+│   └── index.html          # 预习页（单页应用，含知识图谱）
 ├── app.js                  # 前端逻辑
-├── index.html              # 前端页面
+├── index.html              # 前端页面（AI 平台主页）
 ├── styles.css              # 样式
 ├── sw.js                   # Service Worker（PWA）
 ├── server.py               # FastAPI 后端入口
@@ -80,6 +82,16 @@ build.bat
 ├── requirements.txt
 └── README.md
 ```
+
+## 预习页面（独立预览）
+
+`preview/index.html` 是一个独立的牛顿环交互式可视化与知识图谱预习工具，适合课前预习使用：
+
+- **交互式光路模拟** — 基于 Canvas + D3.js 实时绘制牛顿环干涉条纹
+- **参数可调** — 动态调整曲率半径、波长等参数
+- **知识图谱** — 可视化展示牛顿环相关物理概念的关系网络
+- **公式展示** — 使用 KaTeX 渲染物理公式
+- **深色护眼主题** — 直接打开浏览器即可使用，无需额外依赖
 
 ## 许可证
 
