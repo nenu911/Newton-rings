@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牛顿环 — 交互式可视化 &amp; 知识图谱</title>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<!-- KaTeX 与 D3.js 通过下方动态加载，不阻塞页面渲染 -->
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; }
+header { text-align: center; padding: 24px 16px 8px; }
+header h1 { font-size: 28px; font-weight: 600; letter-spacing: 1px; }
+header h1 span { color: #58a6ff; }
+header p { color: #8b949e; font-size: 14px; margin-top: 4px; }
+
+.container { max-width: 1440px; margin: 0 auto; padding: 12px 16px 32px; }
+
+/* Grid layout */
+.grid-main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+
+.card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.card-title { background: #1c2333; padding: 10px 16px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #30363d; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.card-title .badge { font-size: 11px; background: #238636; color: #fff; border-radius: 10px; padding: 1px 8px; }
+.card-body { padding: 14px; flex: 1; overflow-y: auto; }
+
+/* Canvas */
+.canvas-wrap { position: relative; width: 100%; aspect-ratio: 1/1; min-height: 320px; background: #000; overflow: hidden; }
+.canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+
+/* Controls */
+.controls { padding: 12px 16px; background: #1c2333; border-top: 1px solid #30363d; flex-shrink: 0; }
+.control-row { display: flex; align-items: center; gap: 12px; margin-bottom: 7px; }
+.control-row:last-child { margin-bottom: 0; }
+.control-row label { font-size: 12px; min-width: 72px; color: #8b949e; flex-shrink: 0; }
+.control-row input[type="range"] { flex: 1; accent-color: #58a6ff; height: 4px; cursor: pointer; }
+.control-row .val { font-size: 12px; font-weight: 600; min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; color: #58a6ff; flex-shrink: 0; }
+
+/* Formula panel */
+.formula-box { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.formula-box:last-child { margin-bottom: 0; }
+.formula-box .formula-label { font-size: 12px; color: #8b949e; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.formula-box .katex { font-size: 16px; }
+.formula-box .formula-desc { font-size: 13px; color: #c9d1d9; margin-top: 6px; line-height: 1.6; }
+.formula-box .formula-desc .highlight { color: #f0883e; }
+.formula-box .formula-desc .highlight-blue { color: #58a6ff; }
+.values-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.value-item { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; }
+.value-item .key { font-size: 12px; color: #8b949e; }
+.value-item .val { font-size: 14px; font-weight: 600; color: #f0883e; font-variant-numeric: tabular-nums; }
+
+/* Knowledge Graph — full width */
+.graph-section { position: relative; display: flex; flex-direction: column; flex: 1; }
+.graph-wrap { width: 100%; height: 520px; position: relative; }
+.graph-wrap svg { width: 100%; height: 100%; display: block; }
+.graph-wrap .node circle { stroke: #fff; stroke-width: 1.5px; cursor: pointer; transition: stroke-width 0.1s; }
+.graph-wrap .node circle:hover { stroke-width: 3px; }
+.graph-wrap .node text { font-size: 10px; fill: #fff; pointer-events: none; font-weight: 600; }
+.graph-wrap .link { stroke-opacity: 0.5; }
+.graph-tooltip { position: absolute; background: #1c2333; border: 1px solid #58a6ff; border-radius: 8px; padding: 10px 14px; font-size: 13px; max-width: 280px; pointer-events: none; opacity: 0; transition: opacity 0.15s; box-shadow: 0 4px 24px rgba(0,0,0,0.7); z-index: 10; }
+.graph-tooltip .tt-title { font-weight: 600; color: #58a6ff; margin-bottom: 4px; font-size: 14px; }
+.graph-tooltip .tt-body { color: #c9d1d9; line-height: 1.5; font-size: 12px; }
+.graph-tooltip .tt-hint { color: #8b949e; font-size: 11px; margin-top: 6px; font-style: italic; }
+.graph-legend { display: flex; gap: 14px; padding: 8px 16px; flex-wrap: wrap; background: #1c2333; border-top: 1px solid #30363d; flex-shrink: 0; }
+.graph-legend .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8b949e; }
+.graph-legend .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* Knowledge Detail Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-dialog { background: #161b22; border: 1px solid #30363d; border-radius: 16px; max-width: 680px; width: 92vw; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 8px 48px rgba(0,0,0,0.8); transform: translateY(12px); transition: transform 0.25s; }
+.modal-overlay.active .modal-dialog { transform: translateY(0); }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid #30363d; display: flex; align-items: center; justify-content: space-between; background: #1c2333; border-radius: 16px 16px 0 0; }
+.modal-header h2 { font-size: 18px; color: #58a6ff; display: flex; align-items: center; gap: 8px; }
+.modal-header .modal-badge { font-size: 11px; padding: 2px 10px; border-radius: 10px; color: #fff; font-weight: 400; }
+.modal-close { background: none; border: 1px solid #30363d; color: #8b949e; font-size: 18px; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.modal-close:hover { background: #30363d; color: #e6edf3; }
+.modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+.modal-body h3 { font-size: 14px; color: #58a6ff; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #21262d; }
+.modal-body h3:first-child { margin-top: 0; }
+.modal-body p { font-size: 13px; color: #c9d1d9; line-height: 1.7; margin-bottom: 8px; }
+.modal-body .katex-display { font-size: 18px; margin: 12px 0; padding: 10px 14px; background: #0d1117; border-radius: 8px; border: 1px solid #21262d; }
+.modal-body .katex-display .katex { font-size: 18px; }
+.modal-body .prop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.modal-body .prop-item { background: #0d1117; border: 1px solid #21262d; border-radius: 8px; padding: 10px 12px; }
+.modal-body .prop-item .prop-label { font-size: 11px; color: #8b949e; }
+.modal-body .prop-item .prop-val { font-size: 14px; color: #f0883e; font-weight: 600; margin-top: 2px; }
+.modal-body .ref-list { list-style: none; padding: 0; }
+.modal-body .ref-list li { font-size: 12px; color: #8b949e; padding: 3px 0; border-left: 2px solid #30363d; padding-left: 10px; margin: 4px 0; }
+.modal-body .ref-list li::before { content: '→ '; color: #58a6ff; }
+
+/* Loading */
+.loading { display: flex; align-items: center; justify-content: center; height: 100%; color: #8b949e; font-size: 14px; position: absolute; inset: 0; z-index: 1; background: #161b22; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #0d1117; }
+::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔬 <span>牛顿环</span> 交互式可视化</h1>
+  <p>Newton's Rings — 实时干涉图样 · 公式联动 · 光程差推导 · 知识图谱</p>
+</header>
+
+<div class="container">
+
+<!-- ============ ROW 1: Canvas + Formula Panel ============ -->
+<div class="grid-main">
+  <!-- Left: Canvas -->
+  <div class="card">
+    <div class="card-title">🔄 干涉图样 <span class="badge">实时</span></div>
+    <div class="canvas-wrap">
+      <canvas id="ringsCanvas"></canvas>
+    </div>
+    <div class="controls">
+      <div class="control-row">
+        <label>曲率半径 R</label>
+        <input type="range" id="sliderR" min="0.5" max="10" step="0.1" value="2.0">
+        <span class="val" id="valR">2.00 m</span>
+      </div>
+      <div class="control-row">
+        <label>波长 λ</label>
+        <input type="range" id="sliderLambda" min="380" max="780" step="5" value="589">
+        <span class="val" id="valLambda">589 nm</span>
+      </div>
+      <div class="control-row">
+        <label>介质折射率 n</label>
+        <input type="range" id="sliderN" min="1.0" max="2.5" step="0.01" value="1.00">
+        <span class="val" id="valN">1.00</span>
+      </div>
+      <div class="control-row">
+        <label>显示级数 k</label>
+        <input type="range" id="sliderK" min="3" max="25" step="1" value="12">
+        <span class="val" id="valK">12</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Formula Panel -->
+  <div class="card">
+    <div class="card-title">📐 公式联动面板</div>
+    <div class="card-body">
+      <!-- Dark ring -->
+      <div class="formula-box">
+        <div class="formula-label">暗环半径公式</div>
+        <div class="formula-el" id="fDark"></div>
+        <div class="formula-desc" id="descDark"></div>
+      </div>
+      <!-- Bright ring -->
+      <div class="formula-box">
+        <div class="formula-label">亮环半径公式</div>
+        <div class="formula-el" id="fBright"></div>
+        <div class="formula-desc" id="descBright"></div>
+      </div>
+      <!-- OPD derivation -->
+      <div class="formula-box">
+        <div class="formula-label">光程差推导</div>
+        <div class="formula-el" id="fOPD"></div>
+        <div class="formula-desc" id="descOPD" style="font-size:13px; line-height:1.8;"></div>
+      </div>
+      <!-- Real-time values -->
+      <div class="values-grid" id="valuesGrid">
+        <div class="value-item"><span class="key">第 <span id="kLabel1">—</span> 级暗环半径</span><span class="val" id="rkDarkVal">—</span></div>
+        <div class="value-item"><span class="key">第 <span id="kLabel2">—</span> 级亮环半径</span><span class="val" id="rkBrightVal">—</span></div>
+        <div class="value-item"><span class="key">R·λ 乘积</span><span class="val" id="rLambdaVal">—</span></div>
+        <div class="value-item"><span class="key">中心光程差 (Δ)</span><span class="val" id="centerOPD">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ROW 2: Knowledge Graph (full width) ============ -->
+<div class="card">
+  <div class="card-title">🧠 前置依赖知识图谱 <span class="badge" style="background:#d29922">点击节点查看详解</span></div>
+  <div class="graph-section">
+    <div class="graph-wrap" id="graphWrap">
+      <div class="loading" id="graphLoading">正在加载知识图谱…</div>
+      <svg id="graphSvg"></svg>
+      <div class="graph-tooltip" id="graphTooltip">
+        <div class="tt-title" id="ttTitle"></div>
+        <div class="tt-body" id="ttBody"></div>
+        <div class="tt-hint" id="ttHint">点击节点查看完整知识</div>
+      </div>
+    </div>
+    <div class="graph-legend" id="graphLegend"></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<!-- ============ Knowledge Detail Modal ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="modalTitle"></h2>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ===================================================================
+   Global state
+   =================================================================== */
+const state = {
+  R: 2.0,       // m
+  lambda: 589,  // nm
+  n: 1.0,
+  maxK: 12,
+};
+
+const canvas = document.getElementById('ringsCanvas');
+const ctx = canvas.getContext('2d');
+
+/* ===================================================================
+   KaTeX rendering helper
+   =================================================================== */
+function renderKaTeX(el, tex, displayMode) {
+  if (!el) return;
+  if (typeof katex === 'undefined') { el.textContent = tex; return; }
+  try {
+    katex.render(tex, el, { displayMode: !!displayMode, throwOnError: false });
+  } catch(e) { el.textContent = tex; }
+}
+
+/* ===================================================================
+   Canvas — Newton's rings (true concentric circles)
+   =================================================================== */
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = rect.width;
+  const h = rect.height;
+  if (w < 1 || h < 1) return;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawRings();
+}
+
+function drawRings() {
+  const w = canvas.width / (window.devicePixelRatio || 1);
+  const h = canvas.height / (window.devicePixelRatio || 1);
+  if (w < 1 || h < 1) return;
+  const cx = w / 2, cy = h / 2;
+  const maxRad = Math.min(cx, cy) * 0.92;
+  const R = state.R;
+  const lambda = state.lambda * 1e-9;
+  const n = state.n;
+  const maxK = state.maxK;
+
+  const rMaxPhys = Math.sqrt((maxK - 0.5) * R * lambda);
+  const scale = rMaxPhys > 0 ? maxRad / rMaxPhys : 1;
+
+  // Clear
+  ctx.clearRect(0, 0, w, h);
+
+  // Background gradient
+  const bgGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxRad);
+  bgGrad.addColorStop(0, '#0a0a0a');
+  bgGrad.addColorStop(1, '#000000');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Draw concentric rings — filled circles from outside in (reliable, no gaps)
+  const ringSteps = Math.max(400, Math.round(maxRad * 2));
+  for (let i = ringSteps; i >= 0; i--) {
+    const t = i / ringSteps;
+    const rPix = t * maxRad;
+    const rPhys = rPix / scale;
+
+    // Δ = 2nd + λ/2, d = r²/(2R) → Δ = n·r²/R + λ/2
+    const delta = (n * rPhys * rPhys) / R + lambda / 2;
+    const phase = (2 * Math.PI * delta) / lambda;
+
+    // Intensity: I ∝ cos²(δ/2) for interference
+    const intensity = Math.pow(Math.cos(phase / 2), 2);
+
+    const rgb = wavelengthToRGB(state.lambda, intensity);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, rPix, 0, Math.PI * 2);
+    ctx.fillStyle = rgb;
+    ctx.fill();
+  }
+
+  // Center crosshair
+  ctx.strokeStyle = 'rgba(88,166,255,0.25)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 4]);
+  ctx.beginPath();
+  ctx.moveTo(cx - 14, cy); ctx.lineTo(cx + 14, cy);
+  ctx.moveTo(cx, cy - 14); ctx.lineTo(cx, cy + 14);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function wavelengthToRGB(lambda, intensity) {
+  let r = 0, g = 0, b = 0;
+  if (lambda >= 380 && lambda < 440) {
+    r = -(lambda - 440) / (440 - 380); g = 0; b = 1;
+  } else if (lambda >= 440 && lambda < 490) {
+    r = 0; g = (lambda - 440) / (490 - 440); b = 1;
+  } else if (lambda >= 490 && lambda < 510) {
+    r = 0; g = 1; b = -(lambda - 510) / (510 - 490);
+  } else if (lambda >= 510 && lambda < 580) {
+    r = (lambda - 510) / (580 - 510); g = 1; b = 0;
+  } else if (lambda >= 580 && lambda < 645) {
+    r = 1; g = -(lambda - 645) / (645 - 580); b = 0;
+  } else if (lambda >= 645 && lambda <= 780) {
+    r = 1; g = 0; b = 0;
+  }
+  const factor = (lambda >= 380 && lambda < 420) ? 0.3 + 0.7 * (lambda - 380) / 40 :
+                 (lambda >= 420 && lambda <= 700) ? 1.0 :
+                 (lambda > 700) ? 0.3 + 0.7 * (780 - lambda) / 80 : 0;
+  const i = Math.min(1, Math.max(0.03, intensity * 0.92 + 0.03));
+  return `rgb(${Math.round(255 * r * factor * i)},${Math.round(255 * g * factor * i)},${Math.round(255 * b * factor * i)})`;
+}
+
+/* ===================================================================
+   Formula panel updates
+   =================================================================== */
+function updateFormulas() {
+  const R = state.R;
+  const lambda_nm = state.lambda;
+  const lambda = lambda_nm * 1e-9;
+  const n = state.n;
+  const k = state.maxK;
+
+  // 1) Render KaTeX formulas — use effective wavelength λ_eff = λ/n
+  const lambdaEff = lambda / n;
+  renderKaTeX(document.getElementById('fDark'), 'r_k = \\sqrt{\\left(k - \\frac12\\right)R\\lambda_{\\text{eff}}} = \\sqrt{\\left(k - \\frac12\\right)R\\frac{\\lambda}{n}}');
+  renderKaTeX(document.getElementById('fBright'), 'r_k = \\sqrt{k R \\lambda_{\\text{eff}}} = \\sqrt{k R \\frac{\\lambda}{n}}');
+  renderKaTeX(document.getElementById('fOPD'), '\\Delta = 2nd + \\frac{\\lambda}{2} = \\frac{n\\,r^2}{R} + \\frac{\\lambda}{2}');
+
+  // 2) Dark ring radius (n≥1, using effective wavelength λ/n)
+  const rDark = Math.sqrt((k - 0.5) * R * lambdaEff);
+  document.getElementById('descDark').innerHTML =
+    `第 <span class="highlight">${k}</span> 级暗环半径：` +
+    `r<sub>k</sub> = ${(rDark * 1e3).toFixed(3)} mm`;
+
+  // 3) Bright ring radius
+  const rBright = Math.sqrt(k * R * lambdaEff);
+  document.getElementById('descBright').innerHTML =
+    `第 <span class="highlight">${k}</span> 级亮环半径：` +
+    `r<sub>k</sub> = ${(rBright * 1e3).toFixed(3)} mm`;
+
+  // 4) OPD detailed derivation
+  const d_example = (rBright * rBright) / (2 * R);
+  const delta_example = 2 * n * d_example + lambda / 2;
+  document.getElementById('descOPD').innerHTML =
+    `<b>光程差 Δ = 2nd + λ/2</b><br>` +
+    `空气膜厚度 <span class="highlight-blue">d = r²/(2R)</span>，有效波长 <span class="highlight-blue">λ<sub>eff</sub> = λ/n</span>，代入得：<br>` +
+    `<span class="highlight">Δ = n·r²/R + λ/2</span><br>` +
+    `当前第 ${k} 级亮环处：d = ${(d_example * 1e6).toFixed(2)} μm，` +
+    `Δ = ${(delta_example * 1e9).toFixed(1)} nm`;
+
+  // 5) Values grid
+  const kMid = Math.min(k, Math.max(3, Math.round(k / 2)));
+  const rDarkMid = Math.sqrt((kMid - 0.5) * R * lambdaEff);
+  const rBrightMid = Math.sqrt(kMid * R * lambdaEff);
+  document.getElementById('kLabel1').textContent = kMid;
+  document.getElementById('kLabel2').textContent = kMid;
+  document.getElementById('rkDarkVal').textContent = (rDarkMid * 1e3).toFixed(3) + ' mm';
+  document.getElementById('rkBrightVal').textContent = (rBrightMid * 1e3).toFixed(3) + ' mm';
+  document.getElementById('rLambdaVal').textContent = (R * lambda * 1e6).toFixed(4) + ' mm²（λ 为真空波长）';
+  document.getElementById('centerOPD').textContent = (lambda / 2 * 1e9).toFixed(1) + ' nm';
+}
+
+/* ===================================================================
+   Knowledge Detail Database
+   =================================================================== */
+const knowledgeDB = {
+  'wave': {
+    title: '光的波动性',
+    level: 0,
+    badge: '基础知识',
+    color: '#238636',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '光是一种<strong>电磁波</strong>，由变化的电场和磁场组成，在真空中以速度 c ≈ 3×10⁸ m/s 传播。光的波动性表现为<strong>干涉、衍射、偏振</strong>等经典波动现象，这些现象无法用几何光学（光线模型）解释。'
+      },
+      {
+        heading: '关键公式',
+        katex: 'E = E_0 \\cos(\\omega t - k x + \\varphi_0)'
+      },
+      {
+        heading: '与牛顿环的关系',
+        text: '牛顿环是光的波动性的直接实验证据。如果光只是粒子流，就无法解释为何两个光波叠加后会产生明暗相间的干涉条纹。牛顿本人曾坚持光的微粒说，直到波动光学发展后才真正解释了牛顿环的成因。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['频率 ν', '≈ 10¹⁴ — 10¹⁵ Hz（可见光）'],
+          ['波长 λ', '380 — 780 nm（可见光）'],
+          ['周期 T', '≈ 10⁻¹⁵ s'],
+          ['相干条件', '同频率、同振动方向、恒定相位差'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['光学发展史', '电磁学基础']
+      }
+    ]
+  },
+  'interference': {
+    title: '光的干涉',
+    level: 1,
+    badge: '进阶概念',
+    color: '#1f6feb',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '两列<strong>相干光波</strong>在空间相遇时，某些区域的振动始终加强（<strong>相长干涉</strong>，明纹），某些区域始终减弱（<strong>相消干涉</strong>，暗纹），形成稳定的光强分布图案。干涉发生的条件是光波必须满足<strong>相干条件</strong>。'
+      },
+      {
+        heading: '关键公式',
+        katex: '\\begin{aligned} I &= I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\Delta\\varphi \\\\ \\Delta\\varphi &= \\frac{2\\pi}{\\lambda}\\Delta \\end{aligned}'
+      },
+      {
+        heading: '干涉纹条件',
+        text: '<strong>明纹条件：</strong>Δ = kλ（k = 0, 1, 2, …）<br><strong>暗纹条件：</strong>Δ = (2k + 1)λ/2（k = 0, 1, 2, …）<br>其中 Δ 为光程差，当光程差等于波长的整数倍时，两束光同相叠加，光强最大；等于半波长的奇数倍时，反相抵消，光强最小。中心暗斑对应 k = 0（Δ = λ/2），与牛顿环一致。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['干涉项', '2√(I₁I₂)·cosΔφ'],
+          ['明纹光程差', 'Δ = kλ'],
+          ['暗纹光程差', 'Δ = (k+½)λ'],
+          ['条纹对比度', 'V = (Iₘₐₓ−Iₘᵢₙ)/(Iₘₐₓ+Iₘᵢₙ)'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['光的波动性', '相干条件']
+      }
+    ]
+  },
+  'thin-film': {
+    title: '薄膜干涉',
+    level: 1,
+    badge: '进阶概念',
+    color: '#1f6feb',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '入射光在<strong>薄膜的上表面和下表面</strong>分别被反射，两束反射光来自同一光源，经过不同的光程后重新相遇并发生干涉。常见的例子包括：肥皂泡的彩色条纹、油膜在水面上的彩虹色、牛顿环中的空气薄膜干涉。'
+      },
+      {
+        heading: '关键公式',
+        katex: '\\Delta = 2n d \\cos\\theta \\quad\\text{（或}\\quad \\Delta = 2n d + \\frac{\\lambda}{2}\\text{，考虑半波损失）}'
+      },
+      {
+        heading: '物理机制',
+        text: '光线以角度 θ 入射到折射率为 n、厚度为 d 的薄膜上。折射光在薄膜中传播 2d/cosθ 的几何路程，但光程需乘以 n。上表面反射光可能有半波损失（取决于 n 的相对大小），需额外加 λ/2。牛顿环中的空气薄膜（n≈1）是垂直入射（θ=0）的特殊情况。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['薄膜厚度 d', '决定干涉级次'],
+          ['折射率 n', '影响光程大小'],
+          ['入射角 θ', 'cosθ 修正项'],
+          ['半波损失', '取决于 n₁, n₂, n₃ 关系'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['光的干涉', '折射定律']
+      }
+    ]
+  },
+  'equal-thickness': {
+    title: '等厚干涉',
+    level: 2,
+    badge: '应用分析',
+    color: '#d29922',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '当薄膜厚度<strong>不均匀</strong>但入射角固定（通常为正入射）时，干涉条纹反映了薄膜的<strong>等厚线</strong>——厚度相同的地方出现同一级干涉条纹。牛顿环是等厚干涉的最典型实例，平凸透镜与平板玻璃之间的空气薄膜厚度随径向距离变化。'
+      },
+      {
+        heading: '关键公式',
+        katex: '\\Delta = 2n d(r) + \\frac{\\lambda}{2} \\quad\\text{其中}\\quad d(r) = \\frac{r^2}{2R}'
+      },
+      {
+        heading: '与牛顿环的联系',
+        text: '在牛顿环中，空气膜厚度 d 随半径 r 的变化为 d ≈ r²/(2R)。将 d(r) 代入光程差公式，得到 Δ = n·r²/R + λ/2。等厚干涉解释了为什么牛顿环的条纹是<strong>同心圆环</strong>：半径相同的点膜厚相同，属于同一级干涉条纹。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['膜厚分布', 'd(r) = r²/(2R)'],
+          ['条纹形状', '同心圆环'],
+          ['环间距', '随 r 增大而减小'],
+          ['中心特征', '为零级暗斑（半波损失）'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['薄膜干涉', '光程差']
+      }
+    ]
+  },
+  'newton-ring': {
+    title: '牛顿环',
+    level: 3,
+    badge: '实验分析',
+    color: '#f0883e',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '将一个<strong>平凸透镜</strong>（曲率半径 R 很大）的凸面朝下放在一块<strong>平板玻璃</strong>上，两者之间形成一层厚度从接触点向外逐渐增大的<strong>空气薄膜</strong>。用单色光垂直照射时，在反射光中可以看到以接触点为中心的<strong>明暗相间的同心圆环</strong>——这就是牛顿环。'
+      },
+      {
+        heading: '关键公式',
+        katex: '\\begin{aligned} \\text{暗环：} & r_k = \\sqrt{\\left(k - \\frac12\\right)R\\lambda_{\\text{eff}}}} \\\\ \\text{亮环：} & r_k = \\sqrt{k R \\lambda_{\\text{eff}}}} \\\\ \\lambda_{\\text{eff}} &= \\frac{\\lambda}{n} \\end{aligned}'
+      },
+      {
+        heading: '实验要点',
+        text: '<strong>1. 中心暗斑：</strong>平凸透镜下表面反射光（玻璃→空气）无半波损失，平板玻璃上表面反射光（空气→玻璃）有半波损失；两者在接触点（d=0）相差 λ/2，故为暗点。<br><strong>2. 环间距递减：</strong>rₖ ∝ √k，相邻环半径差 Δr = rₖ₊₁ − rₖ 随 k 增大而减小，环越来越密。<br><strong>3. 逐差法：</strong>利用 rₘ² − rₙ² = (m−n)Rλ<sub>eff</sub> 可直接求 R，消除零点误差。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['曲率半径 R', '决定环间距大小'],
+          ['波长 λ', '决定环的绝对位置'],
+          ['折射率 n', '缩放光程差'],
+          ['逐差法', 'rₘ² − rₙ² = (m−n)Rλ'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['等厚干涉', '光程差', '半波损失', '曲率半径']
+      }
+    ]
+  },
+  'opd': {
+    title: '光程差',
+    level: 1,
+    badge: '进阶概念',
+    color: '#1f6feb',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '<strong>光程</strong> = 几何路程 × 介质折射率。两束光的光程之差称为<strong>光程差</strong>（Δ），它直接决定了两束光在相遇点的<strong>相位差</strong>和干涉条纹的明暗分布。光程差是干涉理论中最核心的物理量。'
+      },
+      {
+        heading: '关键公式',
+        katex: '\\begin{aligned} \\Delta &= n_2 r_2 - n_1 r_1 \\\\ \\Delta\\varphi &= \\frac{2\\pi}{\\lambda}\\Delta \\end{aligned}'
+      },
+      {
+        heading: '物理意义',
+        text: '光在不同介质中传播速度不同（v = c/n），但频率不变，所以波长变为 λ/n。光程这个概念将不同介质中的传播统一为"等效真空路径"：光程差为 λ 时，相位差恰好为 2π，即一个完整周期。这就是为什么干涉条件可以用光程差简洁表达。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['光程定义', 'n × 几何路程'],
+          ['相位差', 'Δφ = 2πΔ/λ'],
+          ['明纹', 'Δ = kλ'],
+          ['暗纹', 'Δ = (k+½)λ'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['折射定律', '光程', '光的干涉']
+      }
+    ]
+  },
+  'half-wave': {
+    title: '半波损失',
+    level: 2,
+    badge: '应用分析',
+    color: '#d29922',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '光从<strong>光疏介质</strong>（折射率较小）射向<strong>光密介质</strong>（折射率较大）在界面发生反射时，反射光的相位发生<strong>π 突变</strong>，相当于附加了 λ/2 的额外光程。这一现象源自电磁波在界面处的边界条件。'
+      },
+      {
+        heading: '关键公式',
+        katex: '\\Delta_{\\text{附加}} = \\frac{\\lambda}{2} \\quad\\text{（当 } n_{\\text{入射}} < n_{\\text{反射}}\\text{ 时）}'
+      },
+      {
+        heading: '判断规则',
+        text: '<strong>发生半波损失：</strong>光从 n₁ 射向 n₂（n₁ < n₂）在界面反射时。<br><strong>不发生：</strong>n₁ > n₂ 时的反射，或透射光。<br>在牛顿环中，<strong>平板玻璃上表面</strong>的反射光（从空气 n=1 射向玻璃 n≈1.5）发生半波损失，而<strong>平凸透镜下表面</strong>的反射光（从玻璃 n≈1.5 射向空气 n=1）不发生。两束反射光因此附加 λ/2 光程差，这就是接触点为暗斑的根本原因。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['发生条件', 'n₁ < n₂，反射'],
+          ['相位变化', 'Δφ = π'],
+          ['附加光程', 'λ/2'],
+          ['牛顿环', '平凸透镜下表面反射无半波损失'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['薄膜干涉', '折射定律', '光的波动性']
+      }
+    ]
+  },
+  'refraction': {
+    title: '折射定律',
+    level: 0,
+    badge: '基础知识',
+    color: '#238636',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '光从一种介质进入另一种介质时，传播方向发生改变，入射角 θ₁ 与折射角 θ₂ 满足<strong>Snell 定律</strong>。折射的根本原因是光在不同介质中的传播速度不同，折射率 n = c/v 是介质中光速与真空中光速的比值。'
+      },
+      {
+        heading: '关键公式',
+        katex: 'n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2'
+      },
+      {
+        heading: '与牛顿环的关系',
+        text: '折射定律决定了光在透镜和空气膜中的传播路径。在牛顿环中，光从空气进入透镜时发生折射，但因为是垂直入射（θ=0），折射角也为 0，路径不偏折。折射率 n 出现在光程差公式中，影响干涉条纹的位置。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['折射率 n', 'n = c/v （>1）'],
+          ['空气折射率', 'n ≈ 1.0003'],
+          ['玻璃折射率', 'n ≈ 1.5'],
+          ['全反射临界角', 'θc = arcsin(n₂/n₁)'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['几何光学', '光的波动性']
+      }
+    ]
+  },
+  'geo-optics': {
+    title: '几何光学',
+    level: 0,
+    badge: '基础知识',
+    color: '#238636',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '用<strong>光线模型</strong>描述光的传播，忽略波动性。核心定律包括：<strong>直线传播定律</strong>、<strong>反射定律</strong>（入射角=反射角）、<strong>折射定律</strong>（Snell 定律）、<strong>光路可逆原理</strong>。几何光学是光学的基础框架。'
+      },
+      {
+        heading: '关键公式',
+        katex: '\\begin{aligned} \\text{反射：} & \\theta_i = \\theta_r \\\\ \\text{折射：} & n_1\\sin\\theta_1 = n_2\\sin\\theta_2 \\end{aligned}'
+      },
+      {
+        heading: '与物理光学的区别',
+        text: '几何光学适用于波长远小于障碍物尺寸的情况（λ → 0 近似）。当需要考虑干涉、衍射等波动效应时，必须使用<strong>物理光学</strong>（波动光学）。牛顿环正是物理光学超越几何光学的典型例子——它揭示了光的波动本质。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['反射定律', 'θᵢ = θᵣ'],
+          ['折射定律', 'n₁sinθ₁ = n₂sinθ₂'],
+          ['适用条件', 'λ ≪ 障碍物尺寸'],
+          ['透镜公式', '1/f = 1/u + 1/v'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['折射定律', '光学发展史']
+      }
+    ]
+  },
+  'lens-curvature': {
+    title: '曲率半径',
+    level: 2,
+    badge: '应用分析',
+    color: '#d29922',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '平凸透镜的<strong>球面曲率半径 R</strong>决定了空气薄膜厚度的空间分布。在牛顿环实验中，膜厚 d 与径向距离 r 的关系为 d ≈ r²/(2R)（近似成立，因为 R ≫ d）。R 越大，环间距越小；R 越小，环间距越大。'
+      },
+      {
+        heading: '关键公式',
+        katex: 'd \\approx \\frac{r^2}{2R} \\quad\\text{（}\\because R \\gg d\\text{）}'
+      },
+      {
+        heading: '几何推导',
+        text: '从球面的几何关系出发：R² = (R − d)² + r²，展开得 R² = R² − 2Rd + d² + r²。由于 d ≪ R，d² 可忽略，故 2Rd ≈ r²，即 d ≈ r²/(2R)。这个近似在牛顿环实验中精度极高，因为 R 通常在 1—10 m，而 d 不超过数微米。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['精确关系', 'R² = (R−d)² + r²'],
+          ['近似', 'd ≈ r²/(2R)'],
+          ['R 范围', '典型 0.5—10 m'],
+          ['d 范围', '0—数十 μm'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['几何光学', '牛顿环']
+      }
+    ]
+  },
+  'coherence': {
+    title: '相干条件',
+    level: 1,
+    badge: '进阶概念',
+    color: '#1f6feb',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '两束光要产生稳定的干涉条纹，必须满足三个<strong>相干条件</strong>：<strong>同频率</strong>、<strong>同振动方向</strong>、<strong>恒定相位差</strong>。普通光源（如白炽灯）不满足相干条件，因此需要特殊装置来产生相干光。'
+      },
+      {
+        heading: '关键公式',
+        katex: 'I = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\Delta\\varphi,\\quad \\Delta\\varphi = \\frac{2\\pi}{\\lambda}\\Delta'
+      },
+      {
+        heading: '实现相干光的方法',
+        text: '<strong>分波前法：</strong>从同一波前取出两部分（如杨氏双缝）。<br><strong>分振幅法：</strong>将同一束光的振幅分成两束（如薄膜干涉、牛顿环）。<br>牛顿环属于<strong>分振幅法</strong>——入射光在空气膜的上下表面被反射，分成两束相干光。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['频率', '必须相同'],
+          ['振动方向', '至少不垂直'],
+          ['相位差', '必须恒定'],
+          ['相干长度', '普通光源 μm 级'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['光的干涉', '光的波动性']
+      }
+    ]
+  },
+  'diffraction': {
+    title: '衍射',
+    level: 1,
+    badge: '进阶概念',
+    color: '#1f6feb',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '光在传播过程中遇到障碍物或小孔时，会偏离直线传播而<strong>绕过障碍物</strong>进入几何阴影区，这种现象称为<strong>衍射</strong>。衍射和干涉是波动性的两个基本表现，它们共同构成了波动光学的基础。'
+      },
+      {
+        heading: '关键公式',
+        katex: 'a\\sin\\theta = k\\lambda \\quad\\text{（单缝衍射暗纹条件）}'
+      },
+      {
+        heading: '与牛顿环的区分',
+        text: '牛顿环是<strong>干涉</strong>现象（两束反射光叠加），而非衍射。但两者都属于波动光学范畴。在实验中需注意：如果光源的相干长度不够或装置不理想，衍射效应可能混入干涉图样中，需仔细区分。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['菲涅尔衍射', '近场，球面波'],
+          ['夫琅禾费衍射', '远场，平面波'],
+          ['中央亮纹宽度', '2λL/a'],
+          ['与干涉区别', '光源数不同'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['光的波动性', '光的干涉']
+      }
+    ]
+  },
+  'wave-propagation': {
+    title: '光波传播',
+    level: 0,
+    badge: '基础知识',
+    color: '#238636',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '光波在介质中的传播速度 v = c/n，频率 f 保持不变，因此波长变为 λ′ = λ/n。在牛顿环实验中，如果使用折射率 n > 1 的介质（如油膜），光程差变为 Δ = 2n·d + λ/2，环半径会缩小为原来的 1/√n。'
+      },
+      {
+        heading: '关键公式',
+        katex: '\\begin{aligned} v &= \\frac{c}{n}, \\quad \\lambda^\\prime = \\frac{\\lambda}{n} \\\\ \\Delta &= 2n\\cdot d + \\frac{\\lambda}{2} \\end{aligned}'
+      },
+      {
+        heading: '折射率对牛顿环的影响',
+        text: '当空气膜被折射率为 n 的介质替代时，环半径公式变为 rₖ = √(kRλ/n)。这提供了测量<strong>液体折射率</strong>的简便方法：比较同一装置在空气和液体中的环半径，利用 n = (rₖ_air / rₖ_liquid)² 即可求得。'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['真空中速度', 'c ≈ 3×10⁸ m/s'],
+          ['介质中速度', 'v = c/n'],
+          ['介质中波长', 'λ′ = λ/n'],
+          ['频率', '不变（f = c/λ = v/λ′）'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['折射定律', '光程差', '光的波动性']
+      }
+    ]
+  },
+  'experiment': {
+    title: '实验方法',
+    level: 3,
+    badge: '实验分析',
+    color: '#f0883e',
+    sections: [
+      {
+        heading: '核心概念',
+        text: '牛顿环实验是大学物理经典实验，目的是测量<strong>透镜曲率半径 R</strong> 或<strong>光波波长 λ</strong>。通过测量环的直径，利用逐差法消除接触点不确定带来的系统误差，获得高精度结果。'
+      },
+      {
+        heading: '关键公式',
+        katex: 'R = \\frac{D_m^2 - D_n^2}{4(m-n)\\lambda}'
+      },
+      {
+        heading: '逐差法原理',
+        text: '<strong>为什么要逐差？</strong>接触点处透镜和玻璃板可能不是理想点接触，存在形变或灰尘，导致中心级次无法准确确定。逐差法利用任意两级环的直径平方差，抵消了接触点不确定性：<br>Dₘ² − Dₙ² = 4(m−n)Rλ<br>式中 D 为直径，m 和 n 为级次。<strong>不需要知道第 0 级在哪。</strong>'
+      },
+      {
+        heading: '关键参数',
+        props: [
+          ['读数显微镜', '精度 0.01 mm'],
+          ['钠光灯', 'λ = 589.3 nm'],
+          ['逐差间隔', '通常取 10—15 级'],
+          ['误差来源', '接触点、读数、温度'],
+        ]
+      },
+      {
+        heading: '参考依赖',
+        refs: ['牛顿环', '曲率半径', '光程差']
+      }
+    ]
+  },
+};
+
+/* ===================================================================
+   Knowledge Graph — D3.js Force-Directed
+   =================================================================== */
+function buildKnowledgeGraph() {
+  if (typeof d3 === 'undefined') return
+
+  const nodes = [
+    { id: 'wave', label: '光的波动性', level: 0 },
+    { id: 'interference', label: '光的干涉', level: 1 },
+    { id: 'thin-film', label: '薄膜干涉', level: 1 },
+    { id: 'equal-thickness', label: '等厚干涉', level: 2 },
+    { id: 'newton-ring', label: '牛顿环', level: 3 },
+    { id: 'opd', label: '光程差', level: 1 },
+    { id: 'half-wave', label: '半波损失', level: 2 },
+    { id: 'refraction', label: '折射定律', level: 0 },
+    { id: 'geo-optics', label: '几何光学', level: 0 },
+    { id: 'lens-curvature', label: '曲率半径', level: 2 },
+    { id: 'coherence', label: '相干条件', level: 1 },
+    { id: 'diffraction', label: '衍射', level: 1 },
+    { id: 'wave-propagation', label: '光波传播', level: 0 },
+    { id: 'experiment', label: '实验方法', level: 3 },
+  ];
+
+  const links = [
+    { source: 'wave', target: 'interference', label: '必要前提' },
+    { source: 'interference', target: 'thin-film', label: '具体形式' },
+    { source: 'thin-film', target: 'equal-thickness', label: '特例（等厚）' },
+    { source: 'equal-thickness', target: 'newton-ring', label: '典型实验' },
+    { source: 'refraction', target: 'thin-film', label: '基础' },
+    { source: 'refraction', target: 'opd', label: '基础' },
+    { source: 'wave-propagation', target: 'opd', label: 'n·路程' },
+    { source: 'opd', target: 'equal-thickness', label: '关键量' },
+    // 等厚干涉原理本身不依赖半波损失，后者是牛顿环中的修正
+    // { source: 'half-wave', target: 'equal-thickness', label: '修正项' },
+    { source: 'half-wave', target: 'newton-ring', label: '中心暗斑' },
+    { source: 'lens-curvature', target: 'newton-ring', label: '几何参数' },
+    { source: 'interference', target: 'opd', label: '导出' },
+    { source: 'wave', target: 'coherence', label: '前提' },
+    { source: 'coherence', target: 'interference', label: '必要条件' },
+    { source: 'wave', target: 'diffraction', label: '另一表现' },
+    { source: 'wave', target: 'wave-propagation', label: '基础' },
+    { source: 'wave-propagation', target: 'opd', label: 'n·路程' },
+    { source: 'newton-ring', target: 'experiment', label: '实验应用' },
+    { source: 'lens-curvature', target: 'experiment', label: '测量目标' },
+  ];
+
+  const levelColors = ['#238636', '#1f6feb', '#d29922', '#f0883e'];
+  const levelLabels = ['基础知识', '进阶概念', '应用分析', '实验分析'];
+
+  const svg = d3.select('#graphSvg');
+  const wrap = document.getElementById('graphWrap');
+  const tooltip = d3.select('#graphTooltip');
+
+  svg.selectAll('*').remove();
+
+  const width = wrap.clientWidth;
+  const height = wrap.clientHeight;
+
+  svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+  // Arrow marker
+  svg.append('defs').append('marker')
+    .attr('id', 'arrow')
+    .attr('viewBox', '0 -5 10 10')
+    .attr('refX', 22)
+    .attr('refY', 0)
+    .attr('markerWidth', 7)
+    .attr('markerHeight', 7)
+    .attr('orient', 'auto')
+    .append('path')
+    .attr('d', 'M0,-5L10,0L0,5')
+    .attr('fill', '#58a6ff');
+
+  // Simulation
+  const simulation = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(d => d.id).distance(140))
+    .force('charge', d3.forceManyBody().strength(-420))
+    .force('center', d3.forceCenter(width / 2, height / 2))
+    .force('collision', d3.forceCollide(48));
+
+  // Links
+  const link = svg.append('g')
+    .selectAll('line')
+    .data(links)
+    .join('line')
+    .attr('class', 'link')
+    .attr('stroke', '#58a6ff')
+    .attr('stroke-width', 1.5)
+    .attr('stroke-opacity', 0.35)
+    .attr('marker-end', 'url(#arrow)');
+
+  // Link labels
+  const linkLabel = svg.append('g')
+    .selectAll('text')
+    .data(links)
+    .join('text')
+    .text(d => d.label)
+    .attr('font-size', '9px')
+    .attr('fill', '#8b949e')
+    .attr('text-anchor', 'middle')
+    .attr('dy', -6);
+
+  // Node group
+  const node = svg.append('g')
+    .selectAll('g')
+    .data(nodes)
+    .join('g')
+    .attr('class', 'node');
+
+  // Circles
+  node.append('circle')
+    .attr('r', d => d.level === 3 ? 22 : d.level === 2 ? 20 : 18)
+    .attr('fill', d => levelColors[d.level] || '#888')
+    .attr('stroke', '#fff')
+    .attr('stroke-width', 1.5);
+
+  // Labels
+  node.append('text')
+    .text(d => d.label.length > 8 ? d.label.slice(0, 7) + '…' : d.label)
+    .attr('dy', 4)
+    .attr('text-anchor', 'middle')
+    .attr('font-size', '10px')
+    .attr('fill', '#fff')
+    .attr('font-weight', 600);
+
+  // Drag behavior
+  const dragHandler = d3.drag()
+    .on('start', function(ev, d) {
+      if (!ev.active) simulation.alphaTarget(0.3).restart();
+      d.fx = d.x; d.fy = d.y;
+    })
+    .on('drag', function(ev, d) {
+      d.fx = ev.x; d.fy = ev.y;
+    })
+    .on('end', function(ev, d) {
+      if (!ev.active) simulation.alphaTarget(0);
+      d.fx = null; d.fy = null;
+    });
+
+  node.call(dragHandler);
+
+  // Tooltip on hover
+  node.on('mouseenter', function(ev, d) {
+    const info = knowledgeDB[d.id] || { title: d.label, badge: '', color: '#888', sections: [] };
+    let detail = '';
+    for (const s of info.sections) {
+      if (s.heading === '核心概念') { detail = s.text.replace(/<[^>]+>/g, ''); break; }
+    }
+    document.getElementById('ttTitle').textContent = info.title;
+    document.getElementById('ttBody').textContent = detail || d.label;
+    const wrapRect = wrap.getBoundingClientRect();
+    const x = ev.clientX - wrapRect.left + 14;
+    const y = ev.clientY - wrapRect.top - 10;
+    tooltip.style('opacity', 1)
+      .style('left', Math.min(Math.max(x, 4), wrapRect.width - 290) + 'px')
+      .style('top', Math.max(y, 4) + 'px');
+  })
+  .on('mouseleave', function() {
+    tooltip.style('opacity', 0);
+  });
+
+  // Click → open detail modal
+  node.on('click', function(ev, d) {
+    openDetailModal(d.id);
+  });
+
+  // Tick
+  simulation.on('tick', () => {
+    link
+      .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+    linkLabel
+      .attr('x', d => (d.source.x + d.target.x) / 2)
+      .attr('y', d => (d.source.y + d.target.y) / 2);
+    node.attr('transform', d => `translate(${d.x},${d.y})`);
+  });
+
+  // Legend
+  const legendEl = document.getElementById('graphLegend');
+  legendEl.innerHTML = '';
+  levelColors.forEach((c, i) => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="legend-dot" style="background:${c}"></span>${levelLabels[i]}`;
+    legendEl.appendChild(item);
+  });
+
+  document.getElementById('graphLoading').style.display = 'none';
+}
+
+/* ===================================================================
+   Detail Modal
+   =================================================================== */
+function openDetailModal(nodeId) {
+  const info = knowledgeDB[nodeId];
+  if (!info) return;
+
+  const overlay = document.getElementById('modalOverlay');
+  const titleEl = document.getElementById('modalTitle');
+  const bodyEl = document.getElementById('modalBody');
+
+  titleEl.innerHTML = `${info.title} <span class="modal-badge" style="background:${info.color}">${info.badge}</span>`;
+
+  let html = '';
+  for (const s of info.sections) {
+    html += `<h3>${s.heading}</h3>`;
+    if (s.text) {
+      html += `<p>${s.text}</p>`;
+    }
+    if (s.katex) {
+      html += `<div class="katex-display" id="katex-${s.heading.replace(/\s+/g,'')}"></div>`;
+    }
+    if (s.props) {
+      html += '<div class="prop-list">';
+      for (const [k, v] of s.props) {
+        html += `<div class="prop-item"><div class="prop-label">${k}</div><div class="prop-val">${v}</div></div>`;
+      }
+      html += '</div>';
+    }
+    if (s.refs) {
+      html += '<ul class="ref-list">';
+      for (const r of s.refs) {
+        html += `<li>${r}</li>`;
+      }
+      html += '</ul>';
+    }
+  }
+
+  bodyEl.innerHTML = html;
+  bodyEl.scrollTop = 0;
+
+  // Render KaTeX inside modal
+  if (typeof katex !== 'undefined') {
+    for (const s of info.sections) {
+      if (s.katex) {
+        const el = document.getElementById('katex-' + s.heading.replace(/\s+/g, ''));
+        if (el) {
+          try { katex.render(s.katex, el, { displayMode: true, throwOnError: false }); }
+          catch(e) { el.textContent = s.katex; }
+        }
+      }
+    }
+  }
+
+  overlay.classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', function(ev) {
+  if (ev.target === this) closeModal();
+});
+document.addEventListener('keydown', function(ev) {
+  if (ev.key === 'Escape') closeModal();
+});
+
+/* ===================================================================
+   Slider bindings
+   =================================================================== */
+function updateAll() {
+  state.R = parseFloat(document.getElementById('sliderR').value);
+  state.lambda = parseFloat(document.getElementById('sliderLambda').value);
+  state.n = parseFloat(document.getElementById('sliderN').value);
+  state.maxK = parseInt(document.getElementById('sliderK').value);
+
+  document.getElementById('valR').textContent = state.R.toFixed(2) + ' m';
+  document.getElementById('valLambda').textContent = state.lambda.toFixed(0) + ' nm';
+  document.getElementById('valN').textContent = state.n.toFixed(2);
+  document.getElementById('valK').textContent = state.maxK;
+
+  drawRings();
+  updateFormulas();
+}
+
+document.getElementById('sliderR').addEventListener('input', updateAll);
+document.getElementById('sliderLambda').addEventListener('input', updateAll);
+document.getElementById('sliderN').addEventListener('input', updateAll);
+document.getElementById('sliderK').addEventListener('input', updateAll);
+
+/* ===================================================================
+   Init
+   =================================================================== */
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    resizeCanvas();
+    buildKnowledgeGraph();
+  }, 250);
+});
+
+// ============ 动态加载外部库（不阻塞页面渲染）============
+function loadScript(src, onOk, onFail) {
+  const s = document.createElement('script');
+  s.src = src;
+  if (onOk) s.onload = onOk;
+  if (onFail) s.onerror = onFail;
+  document.head.appendChild(s);
+}
+
+function loadD3ThenGraph() {
+  if (typeof d3 !== 'undefined') {
+    document.getElementById('graphLoading').style.display = 'none';
+    buildKnowledgeGraph();
+    return;
+  }
+  loadScript('https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js',
+    function() {
+      document.getElementById('graphLoading').style.display = 'none';
+      buildKnowledgeGraph();
+    },
+    function() {
+      // jsdelivr 失败，尝试 bootcdn 备用
+      loadScript('https://cdn.bootcdn.net/ajax/libs/d3/7.9.0/d3.min.js',
+        function() {
+          document.getElementById('graphLoading').style.display = 'none';
+          buildKnowledgeGraph();
+        },
+        function() {
+          document.getElementById('graphLoading').innerHTML =
+            '⚠️ D3.js 库加载失败，知识图谱无法显示。<br>请检查网络连接后刷新页面。';
+        }
+      );
+    }
+  );
+}
+
+function loadKaTeXIfNeeded() {
+  if (typeof katex !== 'undefined') { updateFormulas(); return; }
+  loadScript('https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js',
+    function() { updateFormulas(); },
+    function() { /* KaTeX 加载失败，公式以纯文本显示 */ }
+  );
+}
+
+function initAll() {
+  // Canvas 立即渲染，绝不依赖外部库；resizeCanvas 会在尺寸有效时重绘
+  resizeCanvas();
+  updateFormulas();
+  // 延迟加载外部库，避免阻塞或失败导致整页卡死
+  loadD3ThenGraph();
+  loadKaTeXIfNeeded();
+}
+
+// 页面加载完成后再次重绘，确保 CSS 尺寸已稳定
+window.addEventListener('load', () => {
+  resizeCanvas();
+  if (typeof d3 !== 'undefined') buildKnowledgeGraph();
+});
+
+// 脚本位于 body 末尾，DOM 已解析完毕，直接执行
+initAll();
+</script>
+
+</body>
+</html>
