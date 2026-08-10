@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "如果本项目对你的工作有帮助，请引用："
+title: "牛顿环 AI 识别程序 (Newton Ring AI Recognition Platform)"
+authors:
+  - family-names: Jiang
+    given-names: Zhiyu
+    name: "姜志宇 (Zhiyu Jiang)"
+    orcid: null
+  - family-names: Jiang
+    given-names: Zhiyu
+    name-suffix: "（以此为准）"
+date-released: "2026-08-02"
+repository-code: "https://github.com/nenu911/Newton-rings"
+url: "https://github.com/nenu911/Newton-rings"
+keywords:
+  - "Newton rings"
+  - "image recognition"
+  - "machine learning"
+  - "FastAPI"
+  - "optical interference"
+abstract: "基于 FastAPI 与轻量机器学习的牛顿环图像分析平台，支持圆心定位、条纹识别、质量分类与曲率半径计算。"
+license: MIT
