@@ -1,8 +1,7 @@
 cff-version: 1.2.0
 message: "如果本项目对你的研究有帮助，请按以下方式引用："
 authors:
-  - family-names: Jiang
-    given-names: Zhiyu
+  - name: "nenu911"
 title: "牛顿环 AI 识别程序"
 version: "1.0.1"
 date-released: "2026-08-10"
