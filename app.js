@@ -1050,7 +1050,7 @@ async function analyzeImage(sourceCanvas) {
       centerMethod = "backend+centroid";
     }
 
-    rings = backendResult.rings.rings.map(r => ({ m: r.radius_px, radiusPx: r.radius_px }));
+    rings = backendResult.rings.rings.map((r, idx) => ({ m: idx + 1, radiusPx: r.radius_px }));
     if (rings.length > 18) rings = rings.slice(0, 18);
     state.detectedRings = rings.map((r, idx) => ({ m: idx + 1, radiusPx: r.radiusPx }));
 
@@ -1091,8 +1091,12 @@ async function analyzeImage(sourceCanvas) {
 
   // Draw grid first (under rings), then detections on top
   if (calibrationState.gridVisible) drawCoordinateGrid(ctx, maxW, maxH);
-  drawDetectionsOnCanvas(ctx, center, rings.map ? rings.map(r => r.radiusPx || r.m) : rings, sharpScore);
-  updateVisionSidePanel(center, rings.map ? rings.map(r => ({ m: r.radiusPx || r.m, radiusPx: r.radiusPx || r.m })) : rings, sharpScore, quality);
+  const ringList = rings.map ? rings.map(r => (typeof r === "object" && r !== null ? r.radiusPx : r)) : rings;
+  drawDetectionsOnCanvas(ctx, center, ringList, sharpScore);
+  updateVisionSidePanel(center, rings.map ? rings.map((r, idx) => {
+    const radiusPx = (typeof r === "object" && r !== null) ? r.radiusPx : r;
+    return { m: idx + 1, radiusPx };
+  }) : rings, sharpScore, quality);
 
   // Overlay
   $("visionOverlay").style.display = "flex";
@@ -1573,11 +1577,11 @@ function importVisionData() {
   const scale = Number($("pixelScale").value);
   $("dataMode").value = "diameter";
   $("dataBody").innerHTML = "";
-  state.detectedRings.slice(2, 14).forEach((r, idx) => {
-    addDataRow(idx + 3, (r.radiusPx * 2 * scale).toFixed(3), "图像导入");
+  state.detectedRings.slice(0, 12).forEach((r, idx) => {
+    addDataRow(idx + 1, (r.radiusPx * 2 * scale).toFixed(3), "图像导入");
   });
   renderDataTable();
-  addActivity("导入识别数据", `导入 ${Math.min(12, state.detectedRings.length - 2)} 组直径`);
+  addActivity("导入识别数据", `导入 ${Math.min(12, state.detectedRings.length)} 组直径`);
 }
 
 function importSampleToFit(sampleId) {

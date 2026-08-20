@@ -1,5 +1,5 @@
 [project]
-name = "c"
-version = "0.1.0"
-requires-python = ">=3.13"
+name = "newton-ring-ai"
+version = "6.0.0"
+requires-python = ">=3.9"
 dependencies = []

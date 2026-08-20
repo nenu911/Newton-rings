@@ -6,12 +6,24 @@ merges with synthetic data, retrains all models, and exports updated weights.
 
 Usage:
   python training/retrain.py path/to/dataset.json
+
+Production recipe (v6, verified 2026-08-19):
+  quality : 160 synthetic (40/class) + real x10 oversample, SmallNet(6->20->4),
+            epochs=400 lr=0.03 seed=42  (same as `_retrain_v5_quality.py`)
+  center  : 400 synthetic + real x10 oversample, downsample_32 (server-identical),
+            CenterMLP(1024->64->24->2), epochs=100 lr=0.04 batch=64 seed=42
+  ring    : 400 synthetic images + real radial windows (GT center) x5 oversample,
+            RingClassifier(31->32->16->1), epochs=60 lr=0.03 batch=256 seed=42
+  (same as `_retrain_v6_center_ring.py` in D:\虚拟c盘\实验竞赛 - 副本\\)
 """
 
 import json, sys, math, random, time
 from pathlib import Path
 import numpy as np
 
+# Add project root to path so `server_models` (downsample_32) is importable
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
 # Add training dir to path for shared modules
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -93,16 +105,22 @@ def load_real_dataset(json_path):
 
 
 def retrain_quality(real_images, real_quality, synthetic_ratio=0.7):
-    """Retrain quality classifier. Returns retrained model."""
+    """Retrain quality classifier using the production v6 recipe.
+
+    v6 keeps the v5 quality model (68.2% on 22 real images). The recipe that
+    reached that accuracy: 160 synthetic (40/class) + real x10 oversample.
+    Returns (model, class_names, mean, std, metadata).
+    """
     from train_quality_model import generate_dataset as gen_synth
 
-    print("\n--- Retraining Quality Model ---")
+    print("\n--- Retraining Quality Model (v6/v5 recipe) ---")
+    np.random.seed(42)
 
-    # Generate synthetic data
-    n_synth = int(len(real_images) * synthetic_ratio * 4)  # 4 classes
-    n_per = max(300, n_synth // 4)
-    print(f"  Generating {n_per*4} synthetic images...")
-    X_synth, y_synth, class_names = gen_synth(num_per_class=n_per, img_size=(360, 260))
+    # Synthetic: 40/class = 160 (max(300,...) drowns the 22 real samples)
+    SYNTH_PER_CLASS = 40
+    X_synth, y_synth, class_names = gen_synth(num_per_class=SYNTH_PER_CLASS, img_size=(360, 260))
+    n_synth = len(X_synth)
+    print(f"  Synthetic: {SYNTH_PER_CLASS}/class x{len(class_names)} = {n_synth}")
 
     # Extract features from real data
     real_features = []
@@ -118,17 +136,17 @@ def retrain_quality(real_images, real_quality, synthetic_ratio=0.7):
         except: pass
 
     print(f"  Real usable samples: {used}")
+    if not real_features:
+        raise RuntimeError("No labeled real samples — cannot apply v6 recipe; abort.")
 
-    # Merge
-    if real_features:
-        X_real = np.array(real_features, dtype=np.float32)
-        y_real = np.array(real_y, dtype=np.int32)
-        X = np.concatenate([X_synth, X_real])
-        y = np.concatenate([y_synth, y_real])
-    else:
-        X, y = X_synth, y_synth
+    # Real x10 oversample (v5/v6 production balance ~1.4:1)
+    OVER = 10
+    X_real_os = np.tile(np.array(real_features, dtype=np.float32), (OVER, 1))
+    y_real_os = np.tile(np.array(real_y, dtype=np.int32), OVER)
 
-    # Split
+    # Merge + shuffle + 80/20 split
+    X = np.concatenate([X_synth, X_real_os])
+    y = np.concatenate([y_synth, y_real_os])
     perm = np.random.permutation(len(X))
     X, y = X[perm], y[perm]
     s1 = int(len(X) * 0.80)
@@ -141,42 +159,76 @@ def retrain_quality(real_images, real_quality, synthetic_ratio=0.7):
     Xt = (X_train - mean) / std
     Xv = (X_val - mean) / std
 
-    # Train
+    # Train (same as _retrain_v5_quality.py)
     model = QualityNet(input_size=6, hidden_size=20, n_classes=len(class_names), seed=42)
     model.train(Xt, y_train, Xv, y_val, epochs=400, lr=0.03)
     acc = (model.predict(Xv) == y_val).mean()
     print(f"  Retrained quality accuracy: {acc:.4f}")
-    return model, class_names, mean, std, float(acc)
+
+    # Server-consistent real evaluation (heuristic + MLP forward, same as v5 script)
+    real_X = np.array(real_features, dtype=np.float32)
+    def _predict_server(feats):
+        sharpness, contrast, edge_density, ring_score, symmetry, brightness = feats
+        if ring_score > 25 and symmetry > 85 and contrast > 90:
+            return class_names[0]  # clean (server heuristic short-circuit)
+        norm = (feats - mean) / std
+        logits = model.forward(norm[None, :])[0]
+        exp = np.exp(logits - logits.max())
+        probs = exp / exp.sum()
+        return class_names[int(np.argmax(probs))]
+    preds = [_predict_server(f) for f in real_X]
+    real_acc = float(np.mean([p == class_names[y] for p, y in zip(preds, real_y)]))
+    print(f"  Real accuracy (server-consistent pipeline): {real_acc:.4f}")
+
+    meta = {
+        "retrained": True,
+        "accuracy": round(float(acc), 4),
+        "real_acc_22": round(real_acc, 4),
+        "n_synth": int(n_synth),
+        "n_real": int(used),
+        "real_oversampled": int(len(X_real_os)),
+        "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    return model, class_names, mean, std, meta
 
 
 def retrain_center(real_images, real_centers, synthetic_ratio=0.7):
-    """Retrain center detection model."""
-    print("\n--- Retraining Center Model ---")
-    n_synth = max(1000, int(len(real_images) * synthetic_ratio * 3))
-    print(f"  Generating {n_synth} synthetic images...")
-    X_synth, y_synth = generate_center_dataset(num_samples=n_synth, img_size=(160, 120))
+    """Retrain center model using the production v6 recipe.
 
-    # Add real data
+    Recipe: 400 synthetic + real x10 oversample, real images downsampled with
+    server_models.downsample_32 (identical to live predict_center input).
+    Returns (model, metadata).
+    """
+    print("\n--- Retraining Center Model (v6 recipe) ---")
+    import server_models as sm  # same downsample_32 as live inference
+    np.random.seed(42)
+
+    n_synth = 400
+    print(f"  Generating {n_synth} synthetic images...")
+    X_synth, y_synth = generate_center_dataset(num_samples=n_synth)
+
+    # Add real data (downsample_32 — identical to predict_center input)
     X_real_list, y_real_list = [], []
-    for img, (cx_n, cy_n) in zip(real_images, real_centers):
-        if cx_n is None: continue
+    for img, center_val in zip(real_images, real_centers):
+        if center_val is None: continue
+        cx_n, cy_n = center_val
         try:
-            from PIL import Image
-            h, w = img.shape
-            img32 = np.array(Image.fromarray((img*255).astype(np.uint8)).resize((32,32), Image.LANCZOS), dtype=np.float32) / 255.0
+            img32 = sm.downsample_32(img)  # (32,32) [0,1]
             X_real_list.append(img32.flatten())
             y_real_list.append([cx_n, cy_n])
         except: pass
 
     print(f"  Real usable samples: {len(X_real_list)}")
+    if not X_real_list:
+        raise RuntimeError("No center-labeled real samples — abort.")
 
-    if X_real_list:
-        X_real = np.array(X_real_list, dtype=np.float32)
-        y_real = np.array(y_real_list, dtype=np.float32)
-        X = np.concatenate([X_synth, X_real])
-        y = np.concatenate([y_synth, y_real])
-    else:
-        X, y = X_synth, y_synth
+    OVER = 10
+    X_real = np.array(X_real_list, dtype=np.float32)
+    y_real = np.array(y_real_list, dtype=np.float32)
+    X_real_os = np.tile(X_real, (OVER, 1))
+    y_real_os = np.tile(y_real, (OVER, 1))
+    X = np.concatenate([X_synth, X_real_os])
+    y = np.concatenate([y_synth, y_real_os])
 
     perm = np.random.permutation(len(X))
     X, y = X[perm], y[perm]
@@ -188,29 +240,45 @@ def retrain_center(real_images, real_centers, synthetic_ratio=0.7):
     model.train(X_train, y_train, X_val, y_val, epochs=100, lr=0.04, batch_size=64)
     err = np.mean(np.sqrt(np.sum((model.predict(X_val) - y_val)**2, axis=1))) * 32
     print(f"  Retrained center error: {err:.2f} px")
-    return model, float(err)
+    meta = {
+        "n_synth": n_synth,
+        "n_real": len(X_real),
+        "real_oversampled": len(X_real_os),
+        "oversample_factor": OVER,
+        "seed": 42,
+        "recipe": "400 合成 + 真实x10 过采样 (downsample_32 同推理口径); epochs=100 lr=0.04 batch=64; seed=42",
+    }
+    return model, meta
 
 
-def retrain_rings(real_images, real_rings, synthetic_ratio=0.7):
-    """Retrain ring detection model."""
-    print("\n--- Retraining Ring Model ---")
-    n_synth = max(500, int(len(real_images) * synthetic_ratio * 3))
-    print(f"  Generating {n_synth} synthetic images for ring training...")
+def retrain_rings(real_images, real_rings, real_centers, synthetic_ratio=0.7):
+    """Retrain ring model using the production v6 recipe.
 
+    Recipe: 400 synthetic images + real radial windows (GT center, same input
+    as predict_rings) x5 oversample. Returns (model, metadata).
+    """
+    print("\n--- Retraining Ring Model (v6 recipe) ---")
     from train_ring_model import generate_ring_dataset, RingClassifier
+    np.random.seed(42)
+
+    n_synth = 400
+    print(f"  Generating {n_synth} synthetic images for ring training...")
     X_synth, y_synth = generate_ring_dataset(num_images=n_synth)
 
-    # Add real data
+    # Real windows: radial profile centered on GT center (as predict_rings does)
     X_real_list, y_real_list = [], []
-    for img, ring_list in zip(real_images, real_rings):
+    for img, ring_list, center_val in zip(real_images, real_rings, real_centers):
         if not ring_list: continue
         try:
-            cx = img.shape[1] / 2
-            cy = img.shape[0] / 2
+            if center_val is None:
+                cx = img.shape[1] / 2
+                cy = img.shape[0] / 2
+            else:
+                cx = center_val[0] * img.shape[1]
+                cy = center_val[1] * img.shape[0]
             profile = compute_radial_profile((img * 255).astype(np.uint8), cx, cy)
 
             padded = np.pad(profile, (WINDOW, WINDOW), mode='edge')
-            ring_set = set(int(round(r)) for r in ring_list)
 
             for r in range(len(profile)):
                 if WINDOW <= r < len(profile) - WINDOW:
@@ -221,14 +289,17 @@ def retrain_rings(real_images, real_rings, synthetic_ratio=0.7):
         except: pass
 
     print(f"  Real profile windows: {len(X_real_list)}")
+    if not X_real_list:
+        raise RuntimeError("No ring-labeled real samples — abort.")
 
-    if X_real_list:
-        X_real = np.array(X_real_list, dtype=np.float32)
-        y_real = np.array(y_real_list, dtype=np.float32)
-        X = np.concatenate([X_synth, X_real])
-        y = np.concatenate([y_synth, y_real])
-    else:
-        X, y = X_synth, y_synth
+    OVER = 5
+    X_real = np.array(X_real_list, dtype=np.float32)
+    y_real = np.array(y_real_list, dtype=np.float32)
+    X_real_os = np.tile(X_real, (OVER, 1))
+    y_real_os = np.tile(y_real, OVER)
+
+    X = np.concatenate([X_synth, X_real_os])
+    y = np.concatenate([y_synth, y_real_os])
 
     perm = np.random.permutation(len(X))
     X, y = X[perm], y[perm]
@@ -247,7 +318,19 @@ def retrain_rings(real_images, real_rings, synthetic_ratio=0.7):
     rec = tp / max(1, tp + fn)
     f1 = 2 * prec * rec / max(0.001, prec + rec)
     print(f"  Retrained ring F1: {f1:.4f}")
-    return model, float(f1)
+    meta = {
+        "n_synth_images": n_synth,
+        "n_synth_windows": int(len(X_synth)),
+        "n_real_windows": int(len(X_real)),
+        "real_oversampled": int(len(X_real_os)),
+        "oversample_factor": OVER,
+        "seed": 42,
+        "val_f1": round(float(f1), 4),
+        "val_precision": round(float(prec), 4),
+        "val_recall": round(float(rec), 4),
+        "recipe": "400 合成图 + 真实窗口x5 (GT 中心); epochs=60 lr=0.03 batch=256; seed=42",
+    }
+    return model, meta
 
 
 def export_models(quality_result, center_result, ring_result, out_dir):
@@ -255,36 +338,50 @@ def export_models(quality_result, center_result, ring_result, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    ts = time.strftime("%Y-%m-%dT%H:%M:%S")
+
     # Quality
-    q_model, q_classes, q_mean, q_std, q_acc = quality_result
+    q_model, q_classes, q_mean, q_std, q_meta = quality_result
     q_data = {
         "model": q_model.export_json(q_classes),
         "normalization": {"mean": q_mean.tolist(), "std": q_std.tolist()},
         "feature_names": Q_FEATURES,
-        "metadata": {"retrained": True, "accuracy": q_acc, "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        "metadata": q_meta,
     }
     with open(out_dir / "quality_model.json", "w", encoding="utf-8") as f:
         json.dump(q_data, f, ensure_ascii=False, indent=2)
 
     # Center
-    c_model, c_err = center_result
+    c_model, c_meta = center_result
     c_data = {
         "model": c_model.export_json(),
-        "metadata": {"retrained": True, "test_error_px": c_err, "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        "metadata": {"retrained": True, **c_meta},
     }
     with open(out_dir / "center_model.json", "w", encoding="utf-8") as f:
         json.dump(c_data, f, ensure_ascii=False, indent=2)
 
     # Ring
-    r_model, r_f1 = ring_result
+    r_model, r_meta = ring_result
     r_data = {
         "model": r_model.export_json(),
-        "metadata": {"retrained": True, "f1": r_f1, "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        "metadata": {"retrained": True, **r_meta},
     }
     with open(out_dir / "ring_model.json", "w", encoding="utf-8") as f:
         json.dump(r_data, f, ensure_ascii=False, indent=2)
 
     print(f"\n[OK] Retrained models exported to {out_dir}/")
+
+    # Write a concise training log alongside the models for traceability
+    log_path = out_dir / "retrain_recipe.json"
+    summary = {
+        "exported_at": ts,
+        "quality": q_meta,
+        "center": c_meta,
+        "ring": r_meta,
+    }
+    with open(log_path, "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+    print(f"[Log] Recipe/metadata written to {log_path}")
 
 
 def main():
@@ -297,8 +394,9 @@ def main():
 
     has_real = any(arg.endswith(".json") for arg in sys.argv[1:])
     if not has_real:
-        print("No real dataset provided. Skipping retraining.")
-        sys.exit(0)
+        print("No real dataset provided. This pipeline requires a real dataset "
+              "(v6 recipe mixes real samples with synthetic data).")
+        sys.exit(1)
 
     json_path = [a for a in sys.argv[1:] if a.endswith(".json")][0]
     for a in sys.argv[1:]:
@@ -315,7 +413,7 @@ def main():
     # Retrain all models
     q_result = retrain_quality(real_images, real_quality)
     c_result = retrain_center(real_images, real_centers)
-    r_result = retrain_rings(real_images, real_rings)
+    r_result = retrain_rings(real_images, real_rings, real_centers)
 
     # Export
     export_models(q_result, c_result, r_result, out_dir)

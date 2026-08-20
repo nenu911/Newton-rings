@@ -16,6 +16,16 @@ if %ERRORLEVEL% neq 0 (
     exit /b 1
 )
 
+:: Verify the detected Python is 3.9+ (venv may not exist yet, so use system python)
+python -c "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)" >nul 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [ERROR] Python 3.9+ is required, but an older version was found.
+    echo         Please upgrade from https://python.org
+    pause
+    exit /b 1
+)
+echo       Python OK.
+
 :: ── Step 2: Create venv if needed ──
 if not exist ".venv\Scripts\python.exe" (
     echo [1/7] Creating virtual environment...

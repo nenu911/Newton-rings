@@ -144,22 +144,7 @@ def predict_quality(arr):
     """Returns quality class + probabilities."""
     m = _quality_model
     feats = quality_features(arr)
-
-    # Heuristic: many rings + near-perfect symmetry + high contrast → simulation/ideal
-    # Simulation rings use cosine waveforms (smooth, not sharp edges), so sharpness
-    # varies widely. ring_score + symmetry + contrast together are the reliable signal.
-    # These features are far outside the real-image training distribution and cause
-    # the model to misclassify perfect simulation images as "bad" or "blurry".
-    sharpness, contrast, edge_density, ring_score, symmetry, brightness = feats
-    if ring_score > 25 and symmetry > 85 and contrast > 90:
-        return {
-            "class": "clean",
-            "confidence": 0.99,
-            "probabilities": {"clean": 0.99, "blurry": 0.0, "noisy": 0.005, "bad": 0.005},
-            "usable": True,
-            "features": {name: float(v) for name, v in zip(m["feature_names"], feats)}
-        }
-
+    class_names = m["model"]["class_names"]
     norm = (feats - np.array(m["normalization"]["mean"])) / np.array(m["normalization"]["std"])
 
     W1 = np.array(m["model"]["W1"]); b1 = np.array(m["model"]["b1"])
@@ -171,11 +156,12 @@ def predict_quality(arr):
     probs = exp / exp.sum()
 
     best = int(np.argmax(probs))
+    best_name = class_names[best]
     return {
-        "class": m["model"]["class_names"][best],
+        "class": best_name,
         "confidence": float(probs[best]),
-        "probabilities": {c: float(p) for c, p in zip(m["model"]["class_names"], probs)},
-        "usable": m["model"]["class_names"][best] == "clean",
+        "probabilities": {c: float(p) for c, p in zip(class_names, probs)},
+        "usable": best_name == "clean",
         "features": {name: float(v) for name, v in zip(m["feature_names"], feats)}
     }
 

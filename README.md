@@ -32,11 +32,11 @@ pip install -r requirements.txt
 python server.py
 ```
 
-默认端口：`8742`
+默认端口：`18080`
 
 ### 3. 打开浏览器
 
-访问：http://localhost:8742
+访问：http://localhost:18080
 
 ## API 接口
 
@@ -48,6 +48,12 @@ python server.py
 | POST | `/api/center` | 圆心检测 |
 | POST | `/api/rings` | 条纹检测 |
 | POST | `/api/quality` | 质量分类 |
+| GET | `/api/samples` | 样本库列表 |
+| GET | `/api/samples/count` | 样本数量 |
+| GET | `/api/samples/{id}` | 单个样本 |
+| POST | `/api/samples` | 新建样本 |
+| PUT | `/api/samples/{id}` | 更新样本 |
+| DELETE | `/api/samples/{id}` | 删除样本 |
 
 ## 打包为可执行程序
 

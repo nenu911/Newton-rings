@@ -6,7 +6,7 @@ All models loaded at startup, inference via HTTP API.
 
 Usage:
   pip install fastapi uvicorn pillow numpy
-  python server.py [--port 8742]
+  python server.py [--port 18080]
 
 Endpoints:
   POST /api/analyze   — full analysis (center + rings + quality)
@@ -46,7 +46,7 @@ from server_models import (
 app = FastAPI(
     title="Newton's Ring AI Inference Server",
     description="ML-powered Newton's ring experiment analysis API. Serves Phase 2-4 models.",
-    version="5.0.0"
+    version="6.0.0"
 )
 
 app.add_middleware(
@@ -90,24 +90,13 @@ class QualityResponse(BaseModel):
     usable: bool
     features: dict
 
-@app.middleware("http")
-async def no_cache_js(request, call_next):
-    """禁止缓存 .js / .html / sw.js"""
-    path = request.url.path
-    if path.endswith((".js", ".html")) or path in ("/sw.js", "/"):
-        response = await call_next(request)
-        for h in ("Cache-Control", "Pragma", "Expires"):
-            response.headers[h] = "no-store"
-        return response
-    return await call_next(request)
-
 # ── Endpoints ─────────────────────────────────────────────────────────────
 
 @app.get("/api/health")
 async def health():
     return {
         "status": "ok",
-        "version": "5.0.0",
+        "version": "6.0.0",
         "models": app.state.model_info,
         "uptime_s": time.time() - app.state.startup_time,
         "requests": app.state.request_count
@@ -194,7 +183,12 @@ async def rings(req: ImageRequest):
         raise HTTPException(400, f"Invalid image: {e}")
 
     h, w = arr.shape
-    r = predict_rings(arr, w // 2, h // 2)
+    # Fast centroid as robust starting point for refinement (same as /api/analyze)
+    wv = 1.0 - arr.mean(axis=1); wh = 1.0 - arr.mean(axis=0)
+    cx0 = float(np.average(np.arange(w), weights=wh)) if wh.sum() > 0 else w / 2
+    cy0 = float(np.average(np.arange(h), weights=wv)) if wv.sum() > 0 else h / 2
+    cx_ref, cy_ref = refine_center(arr, cx0, cy0, search_range=25)
+    r = predict_rings(arr, cx_ref, cy_ref)
     return {"ok": True, "elapsed_ms": round((time.time() - t0) * 1000, 1), **r}
 
 import json
@@ -255,7 +249,7 @@ async def create_sample(req: ImageRequest):
             "hasAnnotation": False,
             "tags": []
         }
-    sample_data.setdefault("metadata", {})["createdAt"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    sample_data.setdefault("metadata", {}).setdefault("createdAt", time.strftime("%Y-%m-%dT%H:%M:%S"))
     sample_data["metadata"]["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     
     filepath = SAMPLES_DIR / f"{sample_id}.json"
@@ -332,10 +326,13 @@ async def serve_index():
 
 @app.get("/{full_path:path}")
 async def serve_static(full_path: str):
-    filepath = PROJECT_DIR / full_path
-    if filepath.is_file() and not str(filepath).startswith(str(PROJECT_DIR)):
+    # Resolve first so ".." / symlinks cannot escape PROJECT_DIR
+    filepath = (PROJECT_DIR / full_path).resolve()
+    try:
+        filepath.relative_to(PROJECT_DIR.resolve())
+    except ValueError:
         raise HTTPException(status_code=404, detail="Not found")
-    if filepath.exists():
+    if filepath.is_file():
         ext = filepath.suffix.lower()
         media_types = {
             ".css": "text/css", ".js": "application/javascript",
@@ -358,7 +355,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     print("=" * 60)
-    print("Newton's Ring AI Platform v5.0.0")
+    print("Newton's Ring AI Platform v6.0.0")
     print(f"Frontend : http://localhost:{args.port}/")
     print(f"API docs : http://localhost:{args.port}/docs")
     print("=" * 60)
