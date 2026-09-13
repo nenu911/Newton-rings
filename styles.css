@@ -1025,6 +1025,69 @@ td input {
 .annot-badge.partial { background: #fef3c7; color: #92400f; }
 .annot-badge.none { background: #fde8e8; color: #9b1c1c; }
 
+/* ── v7 preprocessing / confidence UI ─────────────────────────────────── */
+.lowconf-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #92400f;
+}
+.lowconf-banner .lowconf-icon { font-size: 15px; }
+.lowconf-banner button { margin-left: auto; white-space: nowrap; }
+
+.preproc-panel {
+  margin-top: 12px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #fafafa;
+}
+.preproc-panel > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+.preproc-panel > summary::-webkit-details-marker { display: none; }
+.preproc-panel > summary::before { content: "▸"; color: var(--muted); }
+.preproc-panel[open] > summary::before { content: "▾"; }
+.preproc-body { padding-top: 8px; }
+.preproc-meta {
+  font-size: 11.5px;
+  color: var(--muted, #6b7280);
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+.preproc-meta code { background: #eef2ff; padding: 1px 5px; border-radius: 4px; }
+.preproc-stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.preproc-stages figure { margin: 0; }
+.preproc-stages img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 6px;
+  background: #fff;
+  min-height: 40px;
+}
+.preproc-stages figcaption {
+  font-size: 10.5px;
+  color: var(--muted, #6b7280);
+  margin-top: 3px;
+}
+
 @media (max-width: 700px) {
   .workspace, .sidebar { padding: 16px; }
   .topbar { align-items: flex-start; height: auto; gap: 12px; }
