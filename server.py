@@ -12,9 +12,16 @@ Endpoints:
   POST /api/analyze   — full analysis (center + rings + quality)
   POST /api/quality   — quality classification only
   POST /api/center    — center detection only
-  POST /api/rings     — ring detection only
+  POST /api/rings     — ring detection only (v7 classical CV, legacy MLP fallback)
   GET  /api/health    — server status + loaded models
   GET  /              — API docs redirect
+
+Ring detection: the v7 classical CV pipeline in ``ring_pipeline.py``
+(ROI -> flat-field -> CLAHE -> OTSU -> warpPolar radial profile -> adaptive
+minima -> r^2-m physical consistency check) drives /api/analyze and /api/rings.
+The v6 radial-profile MLP stays available: pass ``legacy_rings: true`` to get it
+back under ``ring_mlp_legacy``, and it is used automatically if ring_pipeline
+cannot be imported.  Responses only add fields.
 """
 
 import sys, os, time, argparse
@@ -43,10 +50,44 @@ from server_models import (
     predict_quality, predict_center, predict_rings, refine_center, full_analysis
 )
 
+# v7 classical CV ring pipeline (ROI -> flat-field -> CLAHE -> OTSU -> warpPolar
+# radial profile -> adaptive minima -> r^2-m physical consistency check).
+# Optional: the server still boots with the v6 MLP ring path when it is missing.
+try:
+    import ring_pipeline
+    _RING_PIPELINE_ERROR = None
+except Exception as _e:  # pragma: no cover
+    ring_pipeline = None
+    _RING_PIPELINE_ERROR = str(_e)
+    print(f"[server] ring_pipeline unavailable, using legacy ring MLP: {_e}")
+
+
+# ── Ring engine helpers ───────────────────────────────────────────────────
+def _centroid_center(arr):
+    """Robust intensity-centroid seed, then the warpPolar refinement."""
+    h, w = arr.shape
+    wv = 1.0 - arr.mean(axis=1)
+    wh = 1.0 - arr.mean(axis=0)
+    cx0 = float(np.average(np.arange(w), weights=wh)) if wh.sum() > 0 else w / 2
+    cy0 = float(np.average(np.arange(h), weights=wv)) if wv.sum() > 0 else h / 2
+    return refine_center(arr, cx0, cy0, search_range=25), cx0, cy0
+
+
+def _detect_rings(arr, cx, cy, with_stages=False):
+    """Run the v7 pipeline; returns (result, engine) or (None, None)."""
+    if ring_pipeline is None:
+        return None, None
+    try:
+        res = ring_pipeline.analyze_rings(arr, cx, cy, with_stages=with_stages)
+        return res, "cv-radial-v7"
+    except Exception as e:  # never take the endpoint down for a detector bug
+        print(f"[server] ring_pipeline failed, falling back to legacy MLP: {e}")
+        return None, None
+
 app = FastAPI(
     title="Newton's Ring AI Inference Server",
     description="ML-powered Newton's ring experiment analysis API. Serves Phase 2-4 models.",
-    version="6.0.0"
+    version="7.0.0"
 )
 
 app.add_middleware(
@@ -73,6 +114,8 @@ class ImageRequest(BaseModel):
     quality: bool = Field(True, description="Run quality classification")
     center: bool = Field(True, description="Run center detection")
     rings: bool = Field(True, description="Run ring detection")
+    stages: bool = Field(False, description="Attach v7 preprocessing stage images (base64 PNG)")
+    legacy_rings: bool = Field(False, description="Also run the v6 ring MLP and return it under ring_mlp_legacy")
 
 class AnalysisResponse(BaseModel):
     ok: bool = True
@@ -96,15 +139,23 @@ class QualityResponse(BaseModel):
 async def health():
     return {
         "status": "ok",
-        "version": "6.0.0",
+        "version": "7.0.0",
         "models": app.state.model_info,
+        "ring_engine": "cv-radial-v7" if ring_pipeline is not None else "ring-mlp-v6",
+        "ring_engine_error": _RING_PIPELINE_ERROR,
         "uptime_s": time.time() - app.state.startup_time,
         "requests": app.state.request_count
     }
 
 @app.post("/api/analyze")
 async def analyze(req: ImageRequest):
-    """Full analysis: quality + center + rings."""
+    """Full analysis: quality + center + rings.
+
+    The ``rings`` block is produced by the v7 classical CV pipeline
+    (``ring_pipeline.analyze_rings``).  When that module is unavailable the v6
+    ring MLP is used instead and ``rings.engine`` says so.  All v6 response
+    fields are preserved; v7 only adds keys.
+    """
     t0 = time.time()
     app.state.request_count += 1
 
@@ -119,18 +170,26 @@ async def analyze(req: ImageRequest):
     if req.center:
         result["center"] = predict_center(arr)
     if req.rings:
-        h, w = arr.shape
-        # Fast centroid as robust starting point for refinement
-        wv = 1.0 - arr.mean(axis=1); wh = 1.0 - arr.mean(axis=0)
-        cx0 = float(np.average(np.arange(w), weights=wh)) if wh.sum() > 0 else w / 2
-        cy0 = float(np.average(np.arange(h), weights=wv)) if wv.sum() > 0 else h / 2
-        cx_ref, cy_ref = refine_center(arr, cx0, cy0, search_range=25)
+        (cx_ref, cy_ref), cx0, cy0 = _centroid_center(arr)
         if result.get("center"):
             result["center"]["cx_pixel_refined"] = cx_ref
             result["center"]["cy_pixel_refined"] = cy_ref
             result["center"]["cx_centroid"] = cx0
             result["center"]["cy_centroid"] = cy0
-        result["rings"] = predict_rings(arr, cx_ref, cy_ref)
+
+        v7, engine = _detect_rings(arr, cx_ref, cy_ref, with_stages=req.stages)
+        if v7 is not None:
+            v7["engine"] = engine
+            v7["profile_length"] = len(v7.get("profile", {}).get("radius", []))
+            # center block mirrors the calibrated center used by the detector
+            result["rings"] = v7
+        else:
+            legacy = predict_rings(arr, cx_ref, cy_ref)
+            legacy["engine"] = "ring-mlp-v6"
+            result["rings"] = legacy
+
+        if req.legacy_rings:
+            result["ring_mlp_legacy"] = predict_rings(arr, cx_ref, cy_ref)
 
     result["elapsed_ms"] = round((time.time() - t0) * 1000, 1)
     return result
@@ -173,7 +232,7 @@ async def center(req: ImageRequest):
 
 @app.post("/api/rings")
 async def rings(req: ImageRequest):
-    """Ring detection only."""
+    """Ring detection only (v7 classical CV pipeline, legacy MLP fallback)."""
     t0 = time.time()
     app.state.request_count += 1
 
@@ -182,14 +241,20 @@ async def rings(req: ImageRequest):
     except Exception as e:
         raise HTTPException(400, f"Invalid image: {e}")
 
-    h, w = arr.shape
-    # Fast centroid as robust starting point for refinement (same as /api/analyze)
-    wv = 1.0 - arr.mean(axis=1); wh = 1.0 - arr.mean(axis=0)
-    cx0 = float(np.average(np.arange(w), weights=wh)) if wh.sum() > 0 else w / 2
-    cy0 = float(np.average(np.arange(h), weights=wv)) if wv.sum() > 0 else h / 2
-    cx_ref, cy_ref = refine_center(arr, cx0, cy0, search_range=25)
-    r = predict_rings(arr, cx_ref, cy_ref)
-    return {"ok": True, "elapsed_ms": round((time.time() - t0) * 1000, 1), **r}
+    (cx_ref, cy_ref), cx0, cy0 = _centroid_center(arr)
+    v7, engine = _detect_rings(arr, cx_ref, cy_ref, with_stages=req.stages)
+    if v7 is not None:
+        v7["engine"] = engine
+        v7["profile_length"] = len(v7.get("profile", {}).get("radius", []))
+        body = v7
+    else:
+        body = predict_rings(arr, cx_ref, cy_ref)
+        body["engine"] = "ring-mlp-v6"
+        body["center"] = {"x": cx_ref, "y": cy_ref}
+    if req.legacy_rings:
+        body["ring_mlp_legacy"] = predict_rings(arr, cx_ref, cy_ref)
+    return {"ok": True, "elapsed_ms": round((time.time() - t0) * 1000, 1), "cx_centroid": cx0,
+            "cy_centroid": cy0, "cx_pixel_refined": cx_ref, "cy_pixel_refined": cy_ref, **body}
 
 import json
 from pathlib import Path
@@ -355,7 +420,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     print("=" * 60)
-    print("Newton's Ring AI Platform v6.0.0")
+    print("Newton's Ring AI Platform v7.0.0")
     print(f"Frontend : http://localhost:{args.port}/")
     print(f"API docs : http://localhost:{args.port}/docs")
     print("=" * 60)
