@@ -1,0 +1,3052 @@
+[
+ {
+  "id": 100,
+  "R_m": 2.0479,
+  "blur": 0.8,
+  "noise": 10.0,
+  "visibility": 0.609,
+  "vignette": 0.224,
+  "center": {
+   "x": 369.512,
+   "y": 265.223
+  },
+  "quality": "noisy",
+  "rings": [
+   {
+    "radius": 109.856
+   },
+   {
+    "radius": 155.36
+   },
+   {
+    "radius": 190.276
+   },
+   {
+    "radius": 219.712
+   },
+   {
+    "radius": 245.646
+   },
+   {
+    "radius": 269.091
+   },
+   {
+    "radius": 290.652
+   },
+   {
+    "radius": 310.72
+   }
+  ],
+  "u_period_px2": 12068.3
+ },
+ {
+  "id": 101,
+  "R_m": 0.7396,
+  "blur": 0.8,
+  "noise": 2.0,
+  "visibility": 0.521,
+  "vignette": 0.423,
+  "center": {
+   "x": 355.77,
+   "y": 251.623
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 66.017
+   },
+   {
+    "radius": 93.362
+   },
+   {
+    "radius": 114.344
+   },
+   {
+    "radius": 132.033
+   },
+   {
+    "radius": 147.618
+   },
+   {
+    "radius": 161.707
+   },
+   {
+    "radius": 174.664
+   },
+   {
+    "radius": 186.723
+   },
+   {
+    "radius": 198.05
+   },
+   {
+    "radius": 208.763
+   },
+   {
+    "radius": 218.952
+   },
+   {
+    "radius": 228.688
+   },
+   {
+    "radius": 238.026
+   },
+   {
+    "radius": 247.012
+   },
+   {
+    "radius": 255.681
+   },
+   {
+    "radius": 264.067
+   },
+   {
+    "radius": 272.194
+   },
+   {
+    "radius": 280.085
+   },
+   {
+    "radius": 287.76
+   },
+   {
+    "radius": 295.235
+   },
+   {
+    "radius": 302.526
+   },
+   {
+    "radius": 309.645
+   },
+   {
+    "radius": 316.605
+   }
+  ],
+  "u_period_px2": 4358.2
+ },
+ {
+  "id": 102,
+  "R_m": 1.6848,
+  "blur": 1.8,
+  "noise": 4.0,
+  "visibility": 0.682,
+  "vignette": 0.207,
+  "center": {
+   "x": 355.41,
+   "y": 253.044
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 99.642
+   },
+   {
+    "radius": 140.915
+   },
+   {
+    "radius": 172.585
+   },
+   {
+    "radius": 199.284
+   },
+   {
+    "radius": 222.807
+   },
+   {
+    "radius": 244.073
+   },
+   {
+    "radius": 263.629
+   },
+   {
+    "radius": 281.831
+   },
+   {
+    "radius": 298.927
+   },
+   {
+    "radius": 315.096
+   }
+  ],
+  "u_period_px2": 9928.6
+ },
+ {
+  "id": 103,
+  "R_m": 0.6532,
+  "blur": 0.6,
+  "noise": 6.0,
+  "visibility": 0.415,
+  "vignette": 0.339,
+  "center": {
+   "x": 369.637,
+   "y": 255.824
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 62.042
+   },
+   {
+    "radius": 87.741
+   },
+   {
+    "radius": 107.46
+   },
+   {
+    "radius": 124.084
+   },
+   {
+    "radius": 138.731
+   },
+   {
+    "radius": 151.972
+   },
+   {
+    "radius": 164.148
+   },
+   {
+    "radius": 175.482
+   },
+   {
+    "radius": 186.127
+   },
+   {
+    "radius": 196.195
+   },
+   {
+    "radius": 205.771
+   },
+   {
+    "radius": 214.921
+   },
+   {
+    "radius": 223.696
+   },
+   {
+    "radius": 232.141
+   },
+   {
+    "radius": 240.289
+   },
+   {
+    "radius": 248.169
+   },
+   {
+    "radius": 255.807
+   },
+   {
+    "radius": 263.223
+   },
+   {
+    "radius": 270.436
+   },
+   {
+    "radius": 277.461
+   },
+   {
+    "radius": 284.313
+   },
+   {
+    "radius": 291.004
+   },
+   {
+    "radius": 297.544
+   },
+   {
+    "radius": 303.944
+   },
+   {
+    "radius": 310.211
+   },
+   {
+    "radius": 316.355
+   },
+   {
+    "radius": 322.381
+   }
+  ],
+  "u_period_px2": 3849.2
+ },
+ {
+  "id": 104,
+  "R_m": 1.1789,
+  "blur": 2.4,
+  "noise": 2.0,
+  "visibility": 0.605,
+  "vignette": 0.413,
+  "center": {
+   "x": 363.082,
+   "y": 253.13
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 83.349
+   },
+   {
+    "radius": 117.873
+   },
+   {
+    "radius": 144.364
+   },
+   {
+    "radius": 166.697
+   },
+   {
+    "radius": 186.373
+   },
+   {
+    "radius": 204.162
+   },
+   {
+    "radius": 220.52
+   },
+   {
+    "radius": 235.745
+   },
+   {
+    "radius": 250.046
+   },
+   {
+    "radius": 263.571
+   },
+   {
+    "radius": 276.436
+   },
+   {
+    "radius": 288.728
+   },
+   {
+    "radius": 300.518
+   },
+   {
+    "radius": 311.862
+   }
+  ],
+  "u_period_px2": 6947.0
+ },
+ {
+  "id": 105,
+  "R_m": 1.7513,
+  "blur": 1.2,
+  "noise": 4.0,
+  "visibility": 0.634,
+  "vignette": 0.354,
+  "center": {
+   "x": 358.473,
+   "y": 269.784
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 101.589
+   },
+   {
+    "radius": 143.668
+   },
+   {
+    "radius": 175.957
+   },
+   {
+    "radius": 203.177
+   },
+   {
+    "radius": 227.159
+   },
+   {
+    "radius": 248.841
+   },
+   {
+    "radius": 268.779
+   },
+   {
+    "radius": 287.336
+   },
+   {
+    "radius": 304.766
+   },
+   {
+    "radius": 321.252
+   }
+  ],
+  "u_period_px2": 10320.3
+ },
+ {
+  "id": 106,
+  "R_m": 2.2041,
+  "blur": 0.8,
+  "noise": 6.0,
+  "visibility": 0.65,
+  "vignette": 0.24,
+  "center": {
+   "x": 364.417,
+   "y": 255.68
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 113.968
+   },
+   {
+    "radius": 161.175
+   },
+   {
+    "radius": 197.398
+   },
+   {
+    "radius": 227.935
+   },
+   {
+    "radius": 254.839
+   },
+   {
+    "radius": 279.163
+   },
+   {
+    "radius": 301.53
+   },
+   {
+    "radius": 322.349
+   }
+  ],
+  "u_period_px2": 12988.6
+ },
+ {
+  "id": 107,
+  "R_m": 1.5821,
+  "blur": 1.2,
+  "noise": 4.0,
+  "visibility": 0.533,
+  "vignette": 0.423,
+  "center": {
+   "x": 362.393,
+   "y": 264.609
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 96.557
+   },
+   {
+    "radius": 136.553
+   },
+   {
+    "radius": 167.242
+   },
+   {
+    "radius": 193.114
+   },
+   {
+    "radius": 215.909
+   },
+   {
+    "radius": 236.516
+   },
+   {
+    "radius": 255.466
+   },
+   {
+    "radius": 273.105
+   },
+   {
+    "radius": 289.672
+   },
+   {
+    "radius": 305.341
+   },
+   {
+    "radius": 320.244
+   }
+  ],
+  "u_period_px2": 9323.3
+ },
+ {
+  "id": 108,
+  "R_m": 1.2885,
+  "blur": 1.8,
+  "noise": 2.0,
+  "visibility": 0.598,
+  "vignette": 0.405,
+  "center": {
+   "x": 357.448,
+   "y": 256.0
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 87.14
+   },
+   {
+    "radius": 123.234
+   },
+   {
+    "radius": 150.93
+   },
+   {
+    "radius": 174.28
+   },
+   {
+    "radius": 194.85
+   },
+   {
+    "radius": 213.448
+   },
+   {
+    "radius": 230.55
+   },
+   {
+    "radius": 246.468
+   },
+   {
+    "radius": 261.419
+   },
+   {
+    "radius": 275.56
+   },
+   {
+    "radius": 289.01
+   },
+   {
+    "radius": 301.861
+   },
+   {
+    "radius": 314.187
+   }
+  ],
+  "u_period_px2": 7593.3
+ },
+ {
+  "id": 109,
+  "R_m": 0.9239,
+  "blur": 1.2,
+  "noise": 4.0,
+  "visibility": 0.639,
+  "vignette": 0.204,
+  "center": {
+   "x": 364.441,
+   "y": 261.482
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 73.786
+   },
+   {
+    "radius": 104.35
+   },
+   {
+    "radius": 127.802
+   },
+   {
+    "radius": 147.573
+   },
+   {
+    "radius": 164.991
+   },
+   {
+    "radius": 180.739
+   },
+   {
+    "radius": 195.22
+   },
+   {
+    "radius": 208.699
+   },
+   {
+    "radius": 221.359
+   },
+   {
+    "radius": 233.333
+   },
+   {
+    "radius": 244.722
+   },
+   {
+    "radius": 255.603
+   },
+   {
+    "radius": 266.041
+   },
+   {
+    "radius": 276.083
+   },
+   {
+    "radius": 285.773
+   },
+   {
+    "radius": 295.145
+   },
+   {
+    "radius": 304.229
+   },
+   {
+    "radius": 313.049
+   },
+   {
+    "radius": 321.627
+   }
+  ],
+  "u_period_px2": 5444.4
+ },
+ {
+  "id": 110,
+  "R_m": 1.6026,
+  "blur": 2.4,
+  "noise": 2.0,
+  "visibility": 0.647,
+  "vignette": 0.388,
+  "center": {
+   "x": 353.827,
+   "y": 260.441
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 97.18
+   },
+   {
+    "radius": 137.433
+   },
+   {
+    "radius": 168.32
+   },
+   {
+    "radius": 194.36
+   },
+   {
+    "radius": 217.301
+   },
+   {
+    "radius": 238.041
+   },
+   {
+    "radius": 257.114
+   },
+   {
+    "radius": 274.866
+   },
+   {
+    "radius": 291.54
+   },
+   {
+    "radius": 307.31
+   },
+   {
+    "radius": 322.309
+   }
+  ],
+  "u_period_px2": 9443.9
+ },
+ {
+  "id": 111,
+  "R_m": 0.9516,
+  "blur": 0.6,
+  "noise": 2.0,
+  "visibility": 0.668,
+  "vignette": 0.214,
+  "center": {
+   "x": 350.842,
+   "y": 258.368
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 74.885
+   },
+   {
+    "radius": 105.903
+   },
+   {
+    "radius": 129.704
+   },
+   {
+    "radius": 149.769
+   },
+   {
+    "radius": 167.447
+   },
+   {
+    "radius": 183.429
+   },
+   {
+    "radius": 198.126
+   },
+   {
+    "radius": 211.806
+   },
+   {
+    "radius": 224.654
+   },
+   {
+    "radius": 236.806
+   },
+   {
+    "radius": 248.365
+   },
+   {
+    "radius": 259.408
+   },
+   {
+    "radius": 270.001
+   },
+   {
+    "radius": 280.193
+   },
+   {
+    "radius": 290.027
+   },
+   {
+    "radius": 299.539
+   },
+   {
+    "radius": 308.758
+   },
+   {
+    "radius": 317.709
+   }
+  ],
+  "u_period_px2": 5607.7
+ },
+ {
+  "id": 112,
+  "R_m": 1.0839,
+  "blur": 0.8,
+  "noise": 4.0,
+  "visibility": 0.489,
+  "vignette": 0.343,
+  "center": {
+   "x": 362.231,
+   "y": 255.47
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 79.921
+   },
+   {
+    "radius": 113.025
+   },
+   {
+    "radius": 138.427
+   },
+   {
+    "radius": 159.842
+   },
+   {
+    "radius": 178.709
+   },
+   {
+    "radius": 195.766
+   },
+   {
+    "radius": 211.451
+   },
+   {
+    "radius": 226.051
+   },
+   {
+    "radius": 239.763
+   },
+   {
+    "radius": 252.732
+   },
+   {
+    "radius": 265.068
+   },
+   {
+    "radius": 276.854
+   },
+   {
+    "radius": 288.159
+   },
+   {
+    "radius": 299.037
+   },
+   {
+    "radius": 309.533
+   },
+   {
+    "radius": 319.684
+   }
+  ],
+  "u_period_px2": 6387.4
+ },
+ {
+  "id": 113,
+  "R_m": 0.803,
+  "blur": 1.8,
+  "noise": 2.0,
+  "visibility": 0.66,
+  "vignette": 0.346,
+  "center": {
+   "x": 356.336,
+   "y": 251.614
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 68.789
+   },
+   {
+    "radius": 97.283
+   },
+   {
+    "radius": 119.147
+   },
+   {
+    "radius": 137.579
+   },
+   {
+    "radius": 153.818
+   },
+   {
+    "radius": 168.499
+   },
+   {
+    "radius": 182.0
+   },
+   {
+    "radius": 194.566
+   },
+   {
+    "radius": 206.368
+   },
+   {
+    "radius": 217.531
+   },
+   {
+    "radius": 228.149
+   },
+   {
+    "radius": 238.294
+   },
+   {
+    "radius": 248.024
+   },
+   {
+    "radius": 257.387
+   },
+   {
+    "radius": 266.42
+   },
+   {
+    "radius": 275.158
+   },
+   {
+    "radius": 283.626
+   },
+   {
+    "radius": 291.849
+   },
+   {
+    "radius": 299.846
+   },
+   {
+    "radius": 307.636
+   },
+   {
+    "radius": 315.233
+   }
+  ],
+  "u_period_px2": 4732.0
+ },
+ {
+  "id": 114,
+  "R_m": 0.648,
+  "blur": 0.8,
+  "noise": 6.0,
+  "visibility": 0.449,
+  "vignette": 0.434,
+  "center": {
+   "x": 365.19,
+   "y": 267.938
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 61.795
+   },
+   {
+    "radius": 87.392
+   },
+   {
+    "radius": 107.032
+   },
+   {
+    "radius": 123.59
+   },
+   {
+    "radius": 138.178
+   },
+   {
+    "radius": 151.367
+   },
+   {
+    "radius": 163.495
+   },
+   {
+    "radius": 174.783
+   },
+   {
+    "radius": 185.386
+   },
+   {
+    "radius": 195.414
+   },
+   {
+    "radius": 204.951
+   },
+   {
+    "radius": 214.065
+   },
+   {
+    "radius": 222.806
+   },
+   {
+    "radius": 231.216
+   },
+   {
+    "radius": 239.332
+   },
+   {
+    "radius": 247.181
+   },
+   {
+    "radius": 254.788
+   },
+   {
+    "radius": 262.175
+   },
+   {
+    "radius": 269.359
+   },
+   {
+    "radius": 276.356
+   },
+   {
+    "radius": 283.181
+   },
+   {
+    "radius": 289.845
+   },
+   {
+    "radius": 296.359
+   },
+   {
+    "radius": 302.733
+   },
+   {
+    "radius": 308.976
+   },
+   {
+    "radius": 315.095
+   },
+   {
+    "radius": 321.097
+   }
+  ],
+  "u_period_px2": 3818.6
+ },
+ {
+  "id": 115,
+  "R_m": 0.7598,
+  "blur": 0.6,
+  "noise": 4.0,
+  "visibility": 0.671,
+  "vignette": 0.406,
+  "center": {
+   "x": 351.654,
+   "y": 253.168
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 66.912
+   },
+   {
+    "radius": 94.628
+   },
+   {
+    "radius": 115.895
+   },
+   {
+    "radius": 133.824
+   },
+   {
+    "radius": 149.62
+   },
+   {
+    "radius": 163.9
+   },
+   {
+    "radius": 177.033
+   },
+   {
+    "radius": 189.256
+   },
+   {
+    "radius": 200.736
+   },
+   {
+    "radius": 211.595
+   },
+   {
+    "radius": 221.922
+   },
+   {
+    "radius": 231.79
+   },
+   {
+    "radius": 241.255
+   },
+   {
+    "radius": 250.362
+   },
+   {
+    "radius": 259.149
+   },
+   {
+    "radius": 267.648
+   },
+   {
+    "radius": 275.886
+   },
+   {
+    "radius": 283.884
+   },
+   {
+    "radius": 291.663
+   },
+   {
+    "radius": 299.24
+   },
+   {
+    "radius": 306.63
+   },
+   {
+    "radius": 313.845
+   },
+   {
+    "radius": 320.899
+   }
+  ],
+  "u_period_px2": 4477.2
+ },
+ {
+  "id": 116,
+  "R_m": 0.6112,
+  "blur": 0.8,
+  "noise": 4.0,
+  "visibility": 0.411,
+  "vignette": 0.279,
+  "center": {
+   "x": 352.241,
+   "y": 254.073
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 60.016
+   },
+   {
+    "radius": 84.875
+   },
+   {
+    "radius": 103.951
+   },
+   {
+    "radius": 120.032
+   },
+   {
+    "radius": 134.2
+   },
+   {
+    "radius": 147.009
+   },
+   {
+    "radius": 158.788
+   },
+   {
+    "radius": 169.751
+   },
+   {
+    "radius": 180.048
+   },
+   {
+    "radius": 189.787
+   },
+   {
+    "radius": 199.051
+   },
+   {
+    "radius": 207.902
+   },
+   {
+    "radius": 216.391
+   },
+   {
+    "radius": 224.559
+   },
+   {
+    "radius": 232.441
+   },
+   {
+    "radius": 240.064
+   },
+   {
+    "radius": 247.452
+   },
+   {
+    "radius": 254.626
+   },
+   {
+    "radius": 261.604
+   },
+   {
+    "radius": 268.4
+   },
+   {
+    "radius": 275.028
+   },
+   {
+    "radius": 281.5
+   },
+   {
+    "radius": 287.827
+   },
+   {
+    "radius": 294.017
+   },
+   {
+    "radius": 300.08
+   },
+   {
+    "radius": 306.023
+   },
+   {
+    "radius": 311.852
+   },
+   {
+    "radius": 317.575
+   }
+  ],
+  "u_period_px2": 3601.9
+ },
+ {
+  "id": 117,
+  "R_m": 1.7807,
+  "blur": 0.8,
+  "noise": 4.0,
+  "visibility": 0.576,
+  "vignette": 0.255,
+  "center": {
+   "x": 355.146,
+   "y": 252.479
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 102.439
+   },
+   {
+    "radius": 144.871
+   },
+   {
+    "radius": 177.43
+   },
+   {
+    "radius": 204.878
+   },
+   {
+    "radius": 229.061
+   },
+   {
+    "radius": 250.924
+   },
+   {
+    "radius": 271.029
+   },
+   {
+    "radius": 289.742
+   },
+   {
+    "radius": 307.317
+   }
+  ],
+  "u_period_px2": 10493.8
+ },
+ {
+  "id": 118,
+  "R_m": 1.6423,
+  "blur": 0.6,
+  "noise": 6.0,
+  "visibility": 0.594,
+  "vignette": 0.361,
+  "center": {
+   "x": 367.103,
+   "y": 256.807
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 98.376
+   },
+   {
+    "radius": 139.124
+   },
+   {
+    "radius": 170.392
+   },
+   {
+    "radius": 196.752
+   },
+   {
+    "radius": 219.975
+   },
+   {
+    "radius": 240.971
+   },
+   {
+    "radius": 260.278
+   },
+   {
+    "radius": 278.249
+   },
+   {
+    "radius": 295.127
+   },
+   {
+    "radius": 311.092
+   }
+  ],
+  "u_period_px2": 9677.8
+ },
+ {
+  "id": 119,
+  "R_m": 1.3119,
+  "blur": 1.2,
+  "noise": 4.0,
+  "visibility": 0.405,
+  "vignette": 0.365,
+  "center": {
+   "x": 362.623,
+   "y": 266.035
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 87.928
+   },
+   {
+    "radius": 124.349
+   },
+   {
+    "radius": 152.295
+   },
+   {
+    "radius": 175.855
+   },
+   {
+    "radius": 196.612
+   },
+   {
+    "radius": 215.378
+   },
+   {
+    "radius": 232.635
+   },
+   {
+    "radius": 248.697
+   },
+   {
+    "radius": 263.783
+   },
+   {
+    "radius": 278.052
+   },
+   {
+    "radius": 291.623
+   },
+   {
+    "radius": 304.591
+   },
+   {
+    "radius": 317.028
+   }
+  ],
+  "u_period_px2": 7731.3
+ },
+ {
+  "id": 120,
+  "R_m": 1.9832,
+  "blur": 1.2,
+  "noise": 6.0,
+  "visibility": 0.669,
+  "vignette": 0.446,
+  "center": {
+   "x": 350.598,
+   "y": 252.845
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 108.108
+   },
+   {
+    "radius": 152.887
+   },
+   {
+    "radius": 187.248
+   },
+   {
+    "radius": 216.215
+   },
+   {
+    "radius": 241.736
+   },
+   {
+    "radius": 264.808
+   },
+   {
+    "radius": 286.026
+   },
+   {
+    "radius": 305.774
+   }
+  ],
+  "u_period_px2": 11687.3
+ },
+ {
+  "id": 121,
+  "R_m": 0.96,
+  "blur": 0.6,
+  "noise": 2.0,
+  "visibility": 0.557,
+  "vignette": 0.33,
+  "center": {
+   "x": 361.16,
+   "y": 250.01
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 75.213
+   },
+   {
+    "radius": 106.367
+   },
+   {
+    "radius": 130.273
+   },
+   {
+    "radius": 150.426
+   },
+   {
+    "radius": 168.181
+   },
+   {
+    "radius": 184.233
+   },
+   {
+    "radius": 198.995
+   },
+   {
+    "radius": 212.734
+   },
+   {
+    "radius": 225.639
+   },
+   {
+    "radius": 237.844
+   },
+   {
+    "radius": 249.453
+   },
+   {
+    "radius": 260.545
+   },
+   {
+    "radius": 271.184
+   },
+   {
+    "radius": 281.421
+   },
+   {
+    "radius": 291.299
+   },
+   {
+    "radius": 300.852
+   },
+   {
+    "radius": 310.111
+   },
+   {
+    "radius": 319.102
+   }
+  ],
+  "u_period_px2": 5657.0
+ },
+ {
+  "id": 122,
+  "R_m": 1.867,
+  "blur": 0.8,
+  "noise": 6.0,
+  "visibility": 0.538,
+  "vignette": 0.437,
+  "center": {
+   "x": 352.656,
+   "y": 268.762
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 104.891
+   },
+   {
+    "radius": 148.339
+   },
+   {
+    "radius": 181.677
+   },
+   {
+    "radius": 209.783
+   },
+   {
+    "radius": 234.544
+   },
+   {
+    "radius": 256.93
+   },
+   {
+    "radius": 277.516
+   },
+   {
+    "radius": 296.677
+   },
+   {
+    "radius": 314.674
+   }
+  ],
+  "u_period_px2": 11002.2
+ },
+ {
+  "id": 123,
+  "R_m": 0.9209,
+  "blur": 0.8,
+  "noise": 6.0,
+  "visibility": 0.456,
+  "vignette": 0.361,
+  "center": {
+   "x": 361.356,
+   "y": 265.334
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 73.669
+   },
+   {
+    "radius": 104.184
+   },
+   {
+    "radius": 127.599
+   },
+   {
+    "radius": 147.338
+   },
+   {
+    "radius": 164.729
+   },
+   {
+    "radius": 180.452
+   },
+   {
+    "radius": 194.91
+   },
+   {
+    "radius": 208.368
+   },
+   {
+    "radius": 221.008
+   },
+   {
+    "radius": 232.963
+   },
+   {
+    "radius": 244.333
+   },
+   {
+    "radius": 255.198
+   },
+   {
+    "radius": 265.618
+   },
+   {
+    "radius": 275.645
+   },
+   {
+    "radius": 285.32
+   },
+   {
+    "radius": 294.677
+   },
+   {
+    "radius": 303.746
+   },
+   {
+    "radius": 312.552
+   },
+   {
+    "radius": 321.117
+   }
+  ],
+  "u_period_px2": 5427.2
+ },
+ {
+  "id": 124,
+  "R_m": 2.3386,
+  "blur": 0.6,
+  "noise": 4.0,
+  "visibility": 0.546,
+  "vignette": 0.392,
+  "center": {
+   "x": 352.835,
+   "y": 251.217
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 117.395
+   },
+   {
+    "radius": 166.022
+   },
+   {
+    "radius": 203.334
+   },
+   {
+    "radius": 234.79
+   },
+   {
+    "radius": 262.503
+   },
+   {
+    "radius": 287.558
+   },
+   {
+    "radius": 310.598
+   }
+  ],
+  "u_period_px2": 13781.6
+ },
+ {
+  "id": 125,
+  "R_m": 2.0367,
+  "blur": 1.8,
+  "noise": 2.0,
+  "visibility": 0.54,
+  "vignette": 0.328,
+  "center": {
+   "x": 364.745,
+   "y": 260.474
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 109.556
+   },
+   {
+    "radius": 154.935
+   },
+   {
+    "radius": 189.756
+   },
+   {
+    "radius": 219.111
+   },
+   {
+    "radius": 244.974
+   },
+   {
+    "radius": 268.355
+   },
+   {
+    "radius": 289.857
+   },
+   {
+    "radius": 309.87
+   }
+  ],
+  "u_period_px2": 12002.4
+ },
+ {
+  "id": 126,
+  "R_m": 1.7572,
+  "blur": 2.4,
+  "noise": 4.0,
+  "visibility": 0.616,
+  "vignette": 0.398,
+  "center": {
+   "x": 358.652,
+   "y": 269.651
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 101.76
+   },
+   {
+    "radius": 143.91
+   },
+   {
+    "radius": 176.253
+   },
+   {
+    "radius": 203.52
+   },
+   {
+    "radius": 227.542
+   },
+   {
+    "radius": 249.26
+   },
+   {
+    "radius": 269.231
+   },
+   {
+    "radius": 287.82
+   },
+   {
+    "radius": 305.28
+   },
+   {
+    "radius": 321.793
+   }
+  ],
+  "u_period_px2": 10355.1
+ },
+ {
+  "id": 127,
+  "R_m": 1.6631,
+  "blur": 0.8,
+  "noise": 10.0,
+  "visibility": 0.676,
+  "vignette": 0.238,
+  "center": {
+   "x": 354.035,
+   "y": 269.11
+  },
+  "quality": "noisy",
+  "rings": [
+   {
+    "radius": 98.999
+   },
+   {
+    "radius": 140.005
+   },
+   {
+    "radius": 171.471
+   },
+   {
+    "radius": 197.998
+   },
+   {
+    "radius": 221.368
+   },
+   {
+    "radius": 242.496
+   },
+   {
+    "radius": 261.926
+   },
+   {
+    "radius": 280.011
+   },
+   {
+    "radius": 296.996
+   },
+   {
+    "radius": 313.062
+   }
+  ],
+  "u_period_px2": 9800.8
+ },
+ {
+  "id": 128,
+  "R_m": 2.0214,
+  "blur": 1.8,
+  "noise": 10.0,
+  "visibility": 0.401,
+  "vignette": 0.357,
+  "center": {
+   "x": 363.964,
+   "y": 257.915
+  },
+  "quality": "noisy",
+  "rings": [
+   {
+    "radius": 109.142
+   },
+   {
+    "radius": 154.35
+   },
+   {
+    "radius": 189.039
+   },
+   {
+    "radius": 218.283
+   },
+   {
+    "radius": 244.048
+   },
+   {
+    "radius": 267.341
+   },
+   {
+    "radius": 288.762
+   },
+   {
+    "radius": 308.699
+   }
+  ],
+  "u_period_px2": 11911.9
+ },
+ {
+  "id": 129,
+  "R_m": 2.4785,
+  "blur": 2.4,
+  "noise": 4.0,
+  "visibility": 0.456,
+  "vignette": 0.379,
+  "center": {
+   "x": 369.926,
+   "y": 266.787
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 120.855
+   },
+   {
+    "radius": 170.914
+   },
+   {
+    "radius": 209.326
+   },
+   {
+    "radius": 241.709
+   },
+   {
+    "radius": 270.239
+   },
+   {
+    "radius": 296.032
+   },
+   {
+    "radius": 319.751
+   }
+  ],
+  "u_period_px2": 14605.8
+ },
+ {
+  "id": 130,
+  "R_m": 2.3299,
+  "blur": 0.8,
+  "noise": 2.0,
+  "visibility": 0.558,
+  "vignette": 0.345,
+  "center": {
+   "x": 369.803,
+   "y": 265.45
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 117.176
+   },
+   {
+    "radius": 165.712
+   },
+   {
+    "radius": 202.954
+   },
+   {
+    "radius": 234.351
+   },
+   {
+    "radius": 262.013
+   },
+   {
+    "radius": 287.021
+   },
+   {
+    "radius": 310.018
+   }
+  ],
+  "u_period_px2": 13730.2
+ },
+ {
+  "id": 131,
+  "R_m": 2.3294,
+  "blur": 0.8,
+  "noise": 6.0,
+  "visibility": 0.524,
+  "vignette": 0.233,
+  "center": {
+   "x": 353.195,
+   "y": 268.774
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 117.163
+   },
+   {
+    "radius": 165.694
+   },
+   {
+    "radius": 202.933
+   },
+   {
+    "radius": 234.327
+   },
+   {
+    "radius": 261.985
+   },
+   {
+    "radius": 286.991
+   },
+   {
+    "radius": 309.985
+   }
+  ],
+  "u_period_px2": 13727.3
+ },
+ {
+  "id": 132,
+  "R_m": 1.6172,
+  "blur": 1.2,
+  "noise": 4.0,
+  "visibility": 0.651,
+  "vignette": 0.279,
+  "center": {
+   "x": 369.083,
+   "y": 256.851
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 97.621
+   },
+   {
+    "radius": 138.058
+   },
+   {
+    "radius": 169.085
+   },
+   {
+    "radius": 195.243
+   },
+   {
+    "radius": 218.288
+   },
+   {
+    "radius": 239.123
+   },
+   {
+    "radius": 258.282
+   },
+   {
+    "radius": 276.115
+   },
+   {
+    "radius": 292.864
+   },
+   {
+    "radius": 308.706
+   }
+  ],
+  "u_period_px2": 9530.0
+ },
+ {
+  "id": 133,
+  "R_m": 0.7502,
+  "blur": 1.8,
+  "noise": 2.0,
+  "visibility": 0.575,
+  "vignette": 0.3,
+  "center": {
+   "x": 359.525,
+   "y": 264.836
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 66.492
+   },
+   {
+    "radius": 94.033
+   },
+   {
+    "radius": 115.167
+   },
+   {
+    "radius": 132.983
+   },
+   {
+    "radius": 148.68
+   },
+   {
+    "radius": 162.871
+   },
+   {
+    "radius": 175.921
+   },
+   {
+    "radius": 188.067
+   },
+   {
+    "radius": 199.475
+   },
+   {
+    "radius": 210.265
+   },
+   {
+    "radius": 220.528
+   },
+   {
+    "radius": 230.334
+   },
+   {
+    "radius": 239.739
+   },
+   {
+    "radius": 248.789
+   },
+   {
+    "radius": 257.521
+   },
+   {
+    "radius": 265.967
+   },
+   {
+    "radius": 274.152
+   },
+   {
+    "radius": 282.1
+   },
+   {
+    "radius": 289.831
+   },
+   {
+    "radius": 297.36
+   },
+   {
+    "radius": 304.703
+   },
+   {
+    "radius": 311.874
+   },
+   {
+    "radius": 318.883
+   }
+  ],
+  "u_period_px2": 4421.1
+ },
+ {
+  "id": 134,
+  "R_m": 0.6624,
+  "blur": 0.6,
+  "noise": 2.0,
+  "visibility": 0.561,
+  "vignette": 0.386,
+  "center": {
+   "x": 357.124,
+   "y": 257.371
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 62.479
+   },
+   {
+    "radius": 88.358
+   },
+   {
+    "radius": 108.217
+   },
+   {
+    "radius": 124.958
+   },
+   {
+    "radius": 139.707
+   },
+   {
+    "radius": 153.041
+   },
+   {
+    "radius": 165.304
+   },
+   {
+    "radius": 176.717
+   },
+   {
+    "radius": 187.437
+   },
+   {
+    "radius": 197.576
+   },
+   {
+    "radius": 207.219
+   },
+   {
+    "radius": 216.433
+   },
+   {
+    "radius": 225.271
+   },
+   {
+    "radius": 233.775
+   },
+   {
+    "radius": 241.98
+   },
+   {
+    "radius": 249.916
+   },
+   {
+    "radius": 257.607
+   },
+   {
+    "radius": 265.075
+   },
+   {
+    "radius": 272.339
+   },
+   {
+    "radius": 279.414
+   },
+   {
+    "radius": 286.314
+   },
+   {
+    "radius": 293.052
+   },
+   {
+    "radius": 299.638
+   },
+   {
+    "radius": 306.083
+   },
+   {
+    "radius": 312.394
+   },
+   {
+    "radius": 318.581
+   }
+  ],
+  "u_period_px2": 3903.6
+ },
+ {
+  "id": 135,
+  "R_m": 1.2581,
+  "blur": 0.8,
+  "noise": 2.0,
+  "visibility": 0.636,
+  "vignette": 0.276,
+  "center": {
+   "x": 360.568,
+   "y": 259.345
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 86.104
+   },
+   {
+    "radius": 121.769
+   },
+   {
+    "radius": 149.136
+   },
+   {
+    "radius": 172.208
+   },
+   {
+    "radius": 192.534
+   },
+   {
+    "radius": 210.91
+   },
+   {
+    "radius": 227.809
+   },
+   {
+    "radius": 243.538
+   },
+   {
+    "radius": 258.311
+   },
+   {
+    "radius": 272.284
+   },
+   {
+    "radius": 285.574
+   },
+   {
+    "radius": 298.272
+   },
+   {
+    "radius": 310.452
+   },
+   {
+    "radius": 322.171
+   }
+  ],
+  "u_period_px2": 7413.9
+ },
+ {
+  "id": 136,
+  "R_m": 0.6918,
+  "blur": 0.6,
+  "noise": 10.0,
+  "visibility": 0.448,
+  "vignette": 0.213,
+  "center": {
+   "x": 364.244,
+   "y": 267.198
+  },
+  "quality": "noisy",
+  "rings": [
+   {
+    "radius": 63.849
+   },
+   {
+    "radius": 90.296
+   },
+   {
+    "radius": 110.59
+   },
+   {
+    "radius": 127.698
+   },
+   {
+    "radius": 142.771
+   },
+   {
+    "radius": 156.397
+   },
+   {
+    "radius": 168.928
+   },
+   {
+    "radius": 180.592
+   },
+   {
+    "radius": 191.547
+   },
+   {
+    "radius": 201.908
+   },
+   {
+    "radius": 211.763
+   },
+   {
+    "radius": 221.179
+   },
+   {
+    "radius": 230.211
+   },
+   {
+    "radius": 238.901
+   },
+   {
+    "radius": 247.286
+   },
+   {
+    "radius": 255.396
+   },
+   {
+    "radius": 263.256
+   },
+   {
+    "radius": 270.888
+   },
+   {
+    "radius": 278.311
+   },
+   {
+    "radius": 285.541
+   },
+   {
+    "radius": 292.593
+   },
+   {
+    "radius": 299.478
+   },
+   {
+    "radius": 306.209
+   },
+   {
+    "radius": 312.795
+   },
+   {
+    "radius": 319.245
+   }
+  ],
+  "u_period_px2": 4076.7
+ },
+ {
+  "id": 137,
+  "R_m": 0.5182,
+  "blur": 1.2,
+  "noise": 2.0,
+  "visibility": 0.463,
+  "vignette": 0.244,
+  "center": {
+   "x": 366.058,
+   "y": 265.861
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 55.263
+   },
+   {
+    "radius": 78.153
+   },
+   {
+    "radius": 95.718
+   },
+   {
+    "radius": 110.525
+   },
+   {
+    "radius": 123.571
+   },
+   {
+    "radius": 135.365
+   },
+   {
+    "radius": 146.211
+   },
+   {
+    "radius": 156.306
+   },
+   {
+    "radius": 165.788
+   },
+   {
+    "radius": 174.756
+   },
+   {
+    "radius": 183.286
+   },
+   {
+    "radius": 191.436
+   },
+   {
+    "radius": 199.252
+   },
+   {
+    "radius": 206.774
+   },
+   {
+    "radius": 214.031
+   },
+   {
+    "radius": 221.051
+   },
+   {
+    "radius": 227.854
+   },
+   {
+    "radius": 234.46
+   },
+   {
+    "radius": 240.884
+   },
+   {
+    "radius": 247.142
+   },
+   {
+    "radius": 253.245
+   },
+   {
+    "radius": 259.205
+   },
+   {
+    "radius": 265.031
+   },
+   {
+    "radius": 270.731
+   },
+   {
+    "radius": 276.313
+   },
+   {
+    "radius": 281.786
+   },
+   {
+    "radius": 287.153
+   },
+   {
+    "radius": 292.423
+   },
+   {
+    "radius": 297.599
+   },
+   {
+    "radius": 302.686
+   },
+   {
+    "radius": 307.69
+   },
+   {
+    "radius": 312.613
+   },
+   {
+    "radius": 317.46
+   },
+   {
+    "radius": 322.234
+   }
+  ],
+  "u_period_px2": 3054.0
+ },
+ {
+  "id": 138,
+  "R_m": 0.6753,
+  "blur": 1.2,
+  "noise": 2.0,
+  "visibility": 0.436,
+  "vignette": 0.266,
+  "center": {
+   "x": 352.932,
+   "y": 257.315
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 63.082
+   },
+   {
+    "radius": 89.211
+   },
+   {
+    "radius": 109.26
+   },
+   {
+    "radius": 126.163
+   },
+   {
+    "radius": 141.055
+   },
+   {
+    "radius": 154.518
+   },
+   {
+    "radius": 166.898
+   },
+   {
+    "radius": 178.422
+   },
+   {
+    "radius": 189.245
+   },
+   {
+    "radius": 199.481
+   },
+   {
+    "radius": 209.218
+   },
+   {
+    "radius": 218.521
+   },
+   {
+    "radius": 227.444
+   },
+   {
+    "radius": 236.03
+   },
+   {
+    "radius": 244.314
+   },
+   {
+    "radius": 252.326
+   },
+   {
+    "radius": 260.092
+   },
+   {
+    "radius": 267.632
+   },
+   {
+    "radius": 274.966
+   },
+   {
+    "radius": 282.109
+   },
+   {
+    "radius": 289.076
+   },
+   {
+    "radius": 295.879
+   },
+   {
+    "radius": 302.528
+   },
+   {
+    "radius": 309.035
+   },
+   {
+    "radius": 315.408
+   },
+   {
+    "radius": 321.654
+   }
+  ],
+  "u_period_px2": 3979.3
+ },
+ {
+  "id": 139,
+  "R_m": 0.6163,
+  "blur": 1.2,
+  "noise": 4.0,
+  "visibility": 0.418,
+  "vignette": 0.428,
+  "center": {
+   "x": 351.4,
+   "y": 251.121
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 60.265
+   },
+   {
+    "radius": 85.228
+   },
+   {
+    "radius": 104.382
+   },
+   {
+    "radius": 120.53
+   },
+   {
+    "radius": 134.757
+   },
+   {
+    "radius": 147.619
+   },
+   {
+    "radius": 159.446
+   },
+   {
+    "radius": 170.455
+   },
+   {
+    "radius": 180.795
+   },
+   {
+    "radius": 190.575
+   },
+   {
+    "radius": 199.877
+   },
+   {
+    "radius": 208.764
+   },
+   {
+    "radius": 217.289
+   },
+   {
+    "radius": 225.491
+   },
+   {
+    "radius": 233.406
+   },
+   {
+    "radius": 241.06
+   },
+   {
+    "radius": 248.479
+   },
+   {
+    "radius": 255.683
+   },
+   {
+    "radius": 262.689
+   },
+   {
+    "radius": 269.513
+   },
+   {
+    "radius": 276.169
+   },
+   {
+    "radius": 282.668
+   },
+   {
+    "radius": 289.021
+   },
+   {
+    "radius": 295.237
+   },
+   {
+    "radius": 301.325
+   },
+   {
+    "radius": 307.293
+   },
+   {
+    "radius": 313.146
+   },
+   {
+    "radius": 318.893
+   }
+  ],
+  "u_period_px2": 3631.9
+ },
+ {
+  "id": 140,
+  "R_m": 1.8361,
+  "blur": 0.8,
+  "noise": 6.0,
+  "visibility": 0.517,
+  "vignette": 0.246,
+  "center": {
+   "x": 364.88,
+   "y": 253.056
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 104.019
+   },
+   {
+    "radius": 147.105
+   },
+   {
+    "radius": 180.167
+   },
+   {
+    "radius": 208.038
+   },
+   {
+    "radius": 232.594
+   },
+   {
+    "radius": 254.794
+   },
+   {
+    "radius": 275.209
+   },
+   {
+    "radius": 294.211
+   },
+   {
+    "radius": 312.058
+   }
+  ],
+  "u_period_px2": 10820.0
+ },
+ {
+  "id": 141,
+  "R_m": 0.7209,
+  "blur": 0.8,
+  "noise": 2.0,
+  "visibility": 0.673,
+  "vignette": 0.338,
+  "center": {
+   "x": 355.296,
+   "y": 257.434
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 65.18
+   },
+   {
+    "radius": 92.178
+   },
+   {
+    "radius": 112.894
+   },
+   {
+    "radius": 130.359
+   },
+   {
+    "radius": 145.746
+   },
+   {
+    "radius": 159.657
+   },
+   {
+    "radius": 172.449
+   },
+   {
+    "radius": 184.355
+   },
+   {
+    "radius": 195.539
+   },
+   {
+    "radius": 206.116
+   },
+   {
+    "radius": 216.176
+   },
+   {
+    "radius": 225.788
+   },
+   {
+    "radius": 235.008
+   },
+   {
+    "radius": 243.879
+   },
+   {
+    "radius": 252.439
+   },
+   {
+    "radius": 260.718
+   },
+   {
+    "radius": 268.742
+   },
+   {
+    "radius": 276.533
+   },
+   {
+    "radius": 284.111
+   },
+   {
+    "radius": 291.492
+   },
+   {
+    "radius": 298.69
+   },
+   {
+    "radius": 305.719
+   },
+   {
+    "radius": 312.59
+   },
+   {
+    "radius": 319.313
+   }
+  ],
+  "u_period_px2": 4248.4
+ },
+ {
+  "id": 142,
+  "R_m": 1.1361,
+  "blur": 0.8,
+  "noise": 10.0,
+  "visibility": 0.458,
+  "vignette": 0.444,
+  "center": {
+   "x": 357.125,
+   "y": 266.365
+  },
+  "quality": "noisy",
+  "rings": [
+   {
+    "radius": 81.824
+   },
+   {
+    "radius": 115.716
+   },
+   {
+    "radius": 141.723
+   },
+   {
+    "radius": 163.647
+   },
+   {
+    "radius": 182.963
+   },
+   {
+    "radius": 200.426
+   },
+   {
+    "radius": 216.485
+   },
+   {
+    "radius": 231.432
+   },
+   {
+    "radius": 245.471
+   },
+   {
+    "radius": 258.749
+   },
+   {
+    "radius": 271.378
+   },
+   {
+    "radius": 283.445
+   },
+   {
+    "radius": 295.019
+   },
+   {
+    "radius": 306.156
+   },
+   {
+    "radius": 316.902
+   }
+  ],
+  "u_period_px2": 6695.1
+ },
+ {
+  "id": 143,
+  "R_m": 1.5378,
+  "blur": 1.2,
+  "noise": 6.0,
+  "visibility": 0.625,
+  "vignette": 0.403,
+  "center": {
+   "x": 353.088,
+   "y": 269.472
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 95.197
+   },
+   {
+    "radius": 134.629
+   },
+   {
+    "radius": 164.887
+   },
+   {
+    "radius": 190.395
+   },
+   {
+    "radius": 212.868
+   },
+   {
+    "radius": 233.185
+   },
+   {
+    "radius": 251.868
+   },
+   {
+    "radius": 269.259
+   },
+   {
+    "radius": 285.592
+   },
+   {
+    "radius": 301.04
+   },
+   {
+    "radius": 315.734
+   }
+  ],
+  "u_period_px2": 9062.5
+ },
+ {
+  "id": 144,
+  "R_m": 1.7501,
+  "blur": 0.6,
+  "noise": 6.0,
+  "visibility": 0.583,
+  "vignette": 0.271,
+  "center": {
+   "x": 367.826,
+   "y": 250.449
+  },
+  "quality": "blurry",
+  "rings": [
+   {
+    "radius": 101.555
+   },
+   {
+    "radius": 143.621
+   },
+   {
+    "radius": 175.899
+   },
+   {
+    "radius": 203.111
+   },
+   {
+    "radius": 227.085
+   },
+   {
+    "radius": 248.759
+   },
+   {
+    "radius": 268.69
+   },
+   {
+    "radius": 287.242
+   },
+   {
+    "radius": 304.666
+   },
+   {
+    "radius": 321.146
+   }
+  ],
+  "u_period_px2": 10313.5
+ },
+ {
+  "id": 145,
+  "R_m": 1.4785,
+  "blur": 0.8,
+  "noise": 6.0,
+  "visibility": 0.625,
+  "vignette": 0.437,
+  "center": {
+   "x": 354.848,
+   "y": 250.698
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 93.343
+   },
+   {
+    "radius": 132.007
+   },
+   {
+    "radius": 161.675
+   },
+   {
+    "radius": 186.686
+   },
+   {
+    "radius": 208.721
+   },
+   {
+    "radius": 228.643
+   },
+   {
+    "radius": 246.962
+   },
+   {
+    "radius": 264.014
+   },
+   {
+    "radius": 280.029
+   },
+   {
+    "radius": 295.177
+   },
+   {
+    "radius": 309.584
+   }
+  ],
+  "u_period_px2": 8712.9
+ },
+ {
+  "id": 146,
+  "R_m": 0.8281,
+  "blur": 0.6,
+  "noise": 6.0,
+  "visibility": 0.464,
+  "vignette": 0.36,
+  "center": {
+   "x": 357.1,
+   "y": 254.555
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 69.858
+   },
+   {
+    "radius": 98.794
+   },
+   {
+    "radius": 120.997
+   },
+   {
+    "radius": 139.715
+   },
+   {
+    "radius": 156.206
+   },
+   {
+    "radius": 171.115
+   },
+   {
+    "radius": 184.826
+   },
+   {
+    "radius": 197.587
+   },
+   {
+    "radius": 209.573
+   },
+   {
+    "radius": 220.909
+   },
+   {
+    "radius": 231.691
+   },
+   {
+    "radius": 241.994
+   },
+   {
+    "radius": 251.875
+   },
+   {
+    "radius": 261.383
+   },
+   {
+    "radius": 270.557
+   },
+   {
+    "radius": 279.43
+   },
+   {
+    "radius": 288.03
+   },
+   {
+    "radius": 296.381
+   },
+   {
+    "radius": 304.502
+   },
+   {
+    "radius": 312.412
+   },
+   {
+    "radius": 320.128
+   }
+  ],
+  "u_period_px2": 4880.1
+ },
+ {
+  "id": 147,
+  "R_m": 1.7436,
+  "blur": 1.8,
+  "noise": 6.0,
+  "visibility": 0.435,
+  "vignette": 0.447,
+  "center": {
+   "x": 357.982,
+   "y": 267.628
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 101.365
+   },
+   {
+    "radius": 143.351
+   },
+   {
+    "radius": 175.569
+   },
+   {
+    "radius": 202.729
+   },
+   {
+    "radius": 226.658
+   },
+   {
+    "radius": 248.292
+   },
+   {
+    "radius": 268.186
+   },
+   {
+    "radius": 286.703
+   },
+   {
+    "radius": 304.094
+   },
+   {
+    "radius": 320.543
+   }
+  ],
+  "u_period_px2": 10274.8
+ },
+ {
+  "id": 148,
+  "R_m": 2.1093,
+  "blur": 0.6,
+  "noise": 4.0,
+  "visibility": 0.61,
+  "vignette": 0.42,
+  "center": {
+   "x": 365.205,
+   "y": 264.119
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 111.49
+   },
+   {
+    "radius": 157.671
+   },
+   {
+    "radius": 193.106
+   },
+   {
+    "radius": 222.98
+   },
+   {
+    "radius": 249.299
+   },
+   {
+    "radius": 273.094
+   },
+   {
+    "radius": 294.975
+   },
+   {
+    "radius": 315.341
+   }
+  ],
+  "u_period_px2": 12430.0
+ },
+ {
+  "id": 149,
+  "R_m": 2.1769,
+  "blur": 1.2,
+  "noise": 4.0,
+  "visibility": 0.638,
+  "vignette": 0.36,
+  "center": {
+   "x": 353.616,
+   "y": 260.12
+  },
+  "quality": "clean",
+  "rings": [
+   {
+    "radius": 113.263
+   },
+   {
+    "radius": 160.178
+   },
+   {
+    "radius": 196.177
+   },
+   {
+    "radius": 226.525
+   },
+   {
+    "radius": 253.263
+   },
+   {
+    "radius": 277.436
+   },
+   {
+    "radius": 299.665
+   },
+   {
+    "radius": 320.355
+   }
+  ],
+  "u_period_px2": 12828.4
+ }
+]
