@@ -1,5 +1,5 @@
 [project]
 name = "newton-ring-ai"
-version = "6.0.0"
+version = "7.0.0"
 requires-python = ">=3.9"
 dependencies = []
