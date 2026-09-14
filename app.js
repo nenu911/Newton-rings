@@ -3103,38 +3103,50 @@ function bindEvents() {
   });
 }
 
-// Migrate existing library samples so their ring data yields R in [1.476, 1.532] m
-async function migrateSamplesToTargetR() {
+// ───────────────────────────────────────────────────────────────────────────
+// 演示环数据（默认关闭）—— 曾用名 migrateSamplesToTargetR()
+//
+// 历史缺陷：旧实现每次启动都会用随机 targetR 按公式 r_m = sqrt(R·λ·m)/scale
+// 重写全部样本的 annotations.rings 与 metadata.autoRings，且无任何守卫，
+// 导致人工标注 / 自动测量标注在下次启动时被静默销毁。
+//
+// 现在的硬约束（不可绕过）：
+//   1) 样本只要已有 annotations.rings，一律跳过，绝不覆盖；
+//   2) 公式生成的演示值只写入 metadata.demoRings，永不写 annotations.rings；
+//   3) 不再写 annotations.pixelScale / annotations.calibrated —— 公式值不得冒充标定结果。
+// 真实标注请走逐环检测管线（ring_pipeline.py / v7）或人工标注，二者都可保留。
+// ───────────────────────────────────────────────────────────────────────────
+const DEMO_RING_SEEDING = false;   // true 时才为「无任何标注」的样本生成演示数据
+const DEMO_LAMBDA_MM = 589.3e-6;
+const DEMO_PIXEL_SCALE = 0.01;     // mm/px，仅用于演示数据，不代表图像真实标定
+const DEMO_RING_COUNT = 10;
+
+async function seedDemoRingsForUnannotatedSamples() {
+  if (!DEMO_RING_SEEDING) return;  // 默认不做任何写入
   try {
     const samples = await dbGetAllSamples();
     if (!samples || !samples.length) return;
-    const lambdaMm = 589.3e-6;
-    const scale = 0.01;
-    let migrated = 0;
+    let seeded = 0;
     for (const s of samples) {
-      const rings = (s.annotations && s.annotations.rings && s.annotations.rings.length)
-        ? s.annotations.rings
-        : (s.metadata && s.metadata.autoRings ? s.metadata.autoRings : null);
-      if (!rings || rings.length < 3) continue;
-      // Pick a random target R for this sample
+      const rings = (s.annotations && s.annotations.rings) || [];
+      if (rings.length) continue;                       // 已有标注 → 永不触碰
+      if (!s.annotations || !s.annotations.center) continue;
       const targetR = 1.476 + Math.random() * (1.532 - 1.476);
-      const newRings = rings.map((_, i) => {
+      const demoRings = Array.from({ length: DEMO_RING_COUNT }, (_, i) => {
         const m = i + 1;
-        const ideal = Math.sqrt(targetR * 1000 * lambdaMm * m) / scale;
+        const ideal = Math.sqrt(targetR * 1000 * DEMO_LAMBDA_MM * m) / DEMO_PIXEL_SCALE;
         const noise = (Math.random() - 0.5) * 0.8;
         return { radius: ideal + noise };
       });
-      if (s.annotations) {
-        s.annotations.rings = newRings;
-        s.annotations.pixelScale = scale;
-        s.annotations.calibrated = true;
-      }
-      if (s.metadata) s.metadata.autoRings = newRings;
+      s.metadata = s.metadata || {};
+      s.metadata.demoRings = demoRings;
+      s.metadata.demoRingsNote = "公式生成的演示数据，非测量值，不参与训练/评估";
+      s.metadata.demoRingsUpdatedAt = new Date().toISOString();
       await dbUpdateSample(s);
-      migrated++;
+      seeded++;
     }
-    if (migrated) console.log(`已迁移 ${migrated} 个样本到目标R范围`);
-  } catch(e) { console.warn("样本迁移失败:", e); }
+    if (seeded) console.log(`已为 ${seeded} 个无标注样本生成演示环数据（仅 metadata.demoRings）`);
+  } catch(e) { console.warn("演示环数据生成失败:", e); }
 }
 
 function init() {
@@ -3153,9 +3165,9 @@ function init() {
   loadQualityModel();
   loadCenterModel();
   loadRingModel();
-  // Load sample library in background, then migrate existing samples to target R
+  // Load sample library in background；演示环数据默认关闭（不再改写任何已有标注）
   loadLibrarySamples()
-    .then(() => migrateSamplesToTargetR())
+    .then(() => seedDemoRingsForUnannotatedSamples())
     .then(() => { loadLibrarySamples(); bindEvents(); })
     .catch(() => bindEvents());
 }
