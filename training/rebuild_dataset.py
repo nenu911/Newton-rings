@@ -50,7 +50,9 @@ def main():
             skipped.append((stem, f"missing keys: {missing}"))
             continue
         if not d.get("imageData") or len(ann.get("rings") or []) < 3:
-            skipped.append((stem, "no image or <3 annotated rings"))
+            why = "labels invalidated (see metadata.labelsInvalidReason)" if \
+                (d.get("metadata") or {}).get("labelsInvalid") else "no image or <3 annotated rings"
+            skipped.append((stem, why))
             continue
         samples.append(d)
         sources[str((d.get("metadata") or {}).get("source", "unknown"))] += 1
@@ -63,10 +65,10 @@ def main():
             "count": len(samples),
             "bySource": dict(sources),
             "skipped": len(skipped),
-            "note": ("Ring radii in this snapshot come from the app's annotations "
-                     "(see training/FINDINGS_v7_labels.md: migrateSamplesToTargetR "
-                     "rewrites them on every app start).  Synthetic entries use exact "
-                     "physics-derived radii."),
+            "note": ("2026-09-14 起样本库已清除公式环标注：app.js 的启动重写（migrateSamplesToTargetR）"
+                     "已移除，57 条公式值样本退到 metadata.legacyFormulaRings 并标 labelsInvalid=true，"
+                     "所以本快照只含自带精确物理 GT 的合成样本（synthetic-realscale）。"
+                     "历史背景见 training/FINDINGS_v7_labels.md。"),
         },
     }
     size_mb = sum(len(json.dumps(s, ensure_ascii=False)) for s in samples) / 1e6
