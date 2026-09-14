@@ -9,43 +9,15 @@
       "x": 357.761681403759,
       "y": 259.8962829146163
     },
-    "rings": [
-      {
-        "radius": 95.14698698543604
-      },
-      {
-        "radius": 134.28572978287926
-      },
-      {
-        "radius": 164.9090085645568
-      },
-      {
-        "radius": 189.9156820403935
-      },
-      {
-        "radius": 212.68957047883842
-      },
-      {
-        "radius": 232.68431928376
-      },
-      {
-        "radius": 251.29661324157252
-      },
-      {
-        "radius": 268.6346685749116
-      },
-      {
-        "radius": 284.8582774989117
-      }
-    ],
+    "rings": [],
     "quality": "",
     "notes": "",
-    "calibrated": true,
-    "pixelScale": 0.01
+    "calibrated": false,
+    "pixelScale": null
   },
   "metadata": {
     "createdAt": "2026-09-04T06:48:54.732Z",
-    "updatedAt": "2026-09-04T14:55:23",
+    "updatedAt": "2026-09-14T09:51:32",
     "source": "upload",
     "autoCenter": {
       "x": 357.761681403759,
@@ -60,7 +32,8 @@
       "x": 358.8285329851121,
       "y": 260.27041881399174
     },
-    "autoRings": [
+    "autoQualityScore": 40,
+    "legacyFormulaRings": [
       {
         "radius": 95.14698698543604
       },
@@ -89,7 +62,40 @@
         "radius": 284.8582774989117
       }
     ],
-    "autoQualityScore": 40
+    "legacyFormulaAutoRings": [
+      {
+        "radius": 95.14698698543604
+      },
+      {
+        "radius": 134.28572978287926
+      },
+      {
+        "radius": 164.9090085645568
+      },
+      {
+        "radius": 189.9156820403935
+      },
+      {
+        "radius": 212.68957047883842
+      },
+      {
+        "radius": 232.68431928376
+      },
+      {
+        "radius": 251.29661324157252
+      },
+      {
+        "radius": 268.6346685749116
+      },
+      {
+        "radius": 284.8582774989117
+      }
+    ],
+    "legacyFormulaPixelScale": 0.01,
+    "legacyFormulaCalibrated": true,
+    "labelsInvalid": true,
+    "labelsInvalidReason": "公式生成（app.js migrateSamplesToTargetR，2026-09-14 前每次启动随机重写）；非测量值，原件见 metadata.legacyFormulaRings",
+    "labelsInvalidAt": "2026-09-14T09:51:32"
   },
   "tags": [],
   "id": 40

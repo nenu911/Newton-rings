@@ -9,43 +9,15 @@
       "x": 360.3839950105014,
       "y": 268.4134257862266
     },
-    "rings": [
-      {
-        "radius": 154
-      },
-      {
-        "radius": 165
-      },
-      {
-        "radius": 176
-      },
-      {
-        "radius": 187
-      },
-      {
-        "radius": 198
-      },
-      {
-        "radius": 209
-      },
-      {
-        "radius": 220
-      },
-      {
-        "radius": 231
-      },
-      {
-        "radius": 242
-      }
-    ],
+    "rings": [],
     "quality": "",
     "notes": "",
-    "calibrated": true,
-    "pixelScale": 0.01866657385448434
+    "calibrated": false,
+    "pixelScale": null
   },
   "metadata": {
     "createdAt": "2026-09-04T06:55:27.984Z",
-    "updatedAt": "2026-09-04T14:55:27",
+    "updatedAt": "2026-09-14T09:51:32",
     "source": "upload",
     "autoCenter": {
       "x": 360.3839950105014,
@@ -60,7 +32,8 @@
       "x": 358.2185426916264,
       "y": 259.4041783303562
     },
-    "autoRings": [
+    "autoQualityScore": 57,
+    "legacyFormulaRings": [
       {
         "radius": 154
       },
@@ -89,7 +62,40 @@
         "radius": 242
       }
     ],
-    "autoQualityScore": 57
+    "legacyFormulaAutoRings": [
+      {
+        "radius": 154
+      },
+      {
+        "radius": 165
+      },
+      {
+        "radius": 176
+      },
+      {
+        "radius": 187
+      },
+      {
+        "radius": 198
+      },
+      {
+        "radius": 209
+      },
+      {
+        "radius": 220
+      },
+      {
+        "radius": 231
+      },
+      {
+        "radius": 242
+      }
+    ],
+    "legacyFormulaPixelScale": 0.01866657385448434,
+    "legacyFormulaCalibrated": true,
+    "labelsInvalid": true,
+    "labelsInvalidReason": "非物理环序列（r^2∝m 残差 68.9 px）；非测量值，原件见 metadata.legacyFormulaRings",
+    "labelsInvalidAt": "2026-09-14T09:51:32"
   },
   "tags": [],
   "id": 41
