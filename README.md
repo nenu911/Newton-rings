@@ -13,7 +13,7 @@
 
 ## 技术栈
 
-- Python ≥ 3.13
+- Python ≥ 3.13（实测 3.13.13；依赖版本见 `requirements.txt` 与 `uv.lock`）
 - FastAPI + Uvicorn
 - OpenCV / Pillow / NumPy
 - 前端：HTML + CSS + JavaScript（PWA 支持）
@@ -48,9 +48,10 @@ python server.py
 | POST | `/api/center` | 圆心检测 |
 | POST | `/api/rings` | 条纹检测 |
 | POST | `/api/quality` | 质量分类 |
-| GET | `/api/samples` | 样本库列表 |
+| GET | `/api/samples?page=&size=&full=` | 样本库列表（分页；默认瘦身不含原图，`full=1` 返回完整样本） |
 | GET | `/api/samples/count` | 样本数量 |
-| GET | `/api/samples/{id}` | 单个样本 |
+| GET | `/api/samples/{id}` | 单个样本（含 base64 原图） |
+| GET | `/api/samples/{id}/image` | 样本原图（二进制，可直接给 `<img>`） |
 | POST | `/api/samples` | 新建样本 |
 | PUT | `/api/samples/{id}` | 更新样本 |
 | DELETE | `/api/samples/{id}` | 删除样本 |
