@@ -1,5 +1,16 @@
 [project]
 name = "newton-ring-ai"
 version = "6.0.0"
-requires-python = ">=3.9"
-dependencies = []
+description = "牛顿环 AI 识别与分析平台（2026 物理实验竞赛 · 命题类题目六）"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi==0.139.0",
+    "uvicorn[standard]==0.51.0",
+    "pillow==12.3.0",
+    "numpy==2.5.1",
+    "opencv-python==5.0.0.93",
+]
+
+[project.urls]
+Homepage = "https://github.com/nenu911/Newton-rings"

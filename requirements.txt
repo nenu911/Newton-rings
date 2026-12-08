@@ -1,5 +1,7 @@
-fastapi>=0.100.0
-uvicorn[standard]>=0.30.0
-pillow>=10.0.0
-numpy>=1.26.0
-opencv-python>=4.7.0
+# 运行时依赖（版本与 .venv 实测环境一致，Python 3.13）
+# PyInstaller 只在打包时需要，由 build.bat 单独安装，不写在这里
+fastapi==0.139.0
+uvicorn[standard]==0.51.0
+pillow==12.3.0
+numpy==2.5.1
+opencv-python==5.0.0.93
