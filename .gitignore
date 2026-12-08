@@ -14,7 +14,7 @@ venv/
 # Build
 build/
 dist/
-*.spec
+# 注意：newton_ring.spec 是打包所必需的手写配置，必须进仓库，不要忽略 *.spec
 
 # Logs / temp
 *.log
