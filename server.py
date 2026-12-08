@@ -33,7 +33,6 @@ sys.path.insert(0, str(_get_base_dir()))
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 import numpy as np
@@ -357,6 +356,26 @@ def delete_sample(sample_id: int):
 
 # ── Static Files Serving ───────────────────────────────────────────────────
 PROJECT_DIR = _get_base_dir()
+PROJECT_ROOT = PROJECT_DIR.resolve()
+
+# 白名单：只有这些前端资源允许直接下载。
+# 其余文件（server.py / models 以外的源码 / .venv / dist / 样本库 JSON / 日志）
+# 一律不通过静态路由暴露，避免把源码和虚拟环境整包下载走。
+PUBLIC_FILES = {
+    "index.html", "app.js", "styles.css", "sw.js", "manifest.json",
+    "icon-192.svg", "icon-512.svg", "favicon.ico",
+}
+PUBLIC_DIRS = {"preview", "models"}
+
+
+def _is_public(rel_path: Path) -> bool:
+    parts = rel_path.parts
+    if not parts:
+        return False
+    if parts[0] in PUBLIC_DIRS:
+        return True
+    return len(parts) == 1 and parts[0] in PUBLIC_FILES
+
 
 @app.middleware("http")
 async def no_cache_js(request: Request, call_next):
@@ -369,9 +388,6 @@ async def no_cache_js(request: Request, call_next):
         return response
     return await call_next(request)
 
-# Mount static files directory
-app.mount("/static", StaticFiles(directory=str(PROJECT_DIR)), name="static")
-
 @app.get("/")
 async def serve_index():
     return FileResponse(PROJECT_DIR / "index.html")
@@ -379,17 +395,19 @@ async def serve_index():
 @app.get("/{full_path:path}")
 async def serve_static(full_path: str):
     # Resolve first so ".." / symlinks cannot escape PROJECT_DIR
-    filepath = (PROJECT_DIR / full_path).resolve()
     try:
-        filepath.relative_to(PROJECT_DIR.resolve())
-    except ValueError:
+        filepath = (PROJECT_DIR / full_path).resolve()
+        rel = filepath.relative_to(PROJECT_ROOT)
+    except (ValueError, OSError):
         raise HTTPException(status_code=404, detail="Not found")
     if filepath.is_file():
+        if not _is_public(rel):
+            raise HTTPException(status_code=404, detail="Not found")
         ext = filepath.suffix.lower()
         media_types = {
             ".css": "text/css", ".js": "application/javascript",
             ".svg": "image/svg+xml", ".json": "application/json",
-            ".png": "image/png", ".jpg": "image/jpeg",
+            ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
             ".ico": "image/x-icon", ".txt": "text/plain",
             ".mp4": "video/mp4", ".webm": "video/webm",
         }
