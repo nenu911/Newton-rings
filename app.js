@@ -1051,9 +1051,12 @@ async function analyzeImage(sourceCanvas) {
       centerMethod = "backend+centroid";
     }
 
-    rings = backendResult.rings.rings.map((r, idx) => ({ m: idx + 1, radiusPx: r.radius_px }));
+    rings = backendResult.rings.rings.map((r, idx) => ({ m: idx + 1, radiusPx: r.radius_px, confidence: r.confidence }));
     if (rings.length > 18) rings = rings.slice(0, 18);
     state.detectedRings = rings.map((r, idx) => ({ m: idx + 1, radiusPx: r.radiusPx }));
+    state._lastBackendRings = backendResult.rings;
+    state._lastAnalyzedCanvas = ctx.canvas;
+    state._lastStagesLoaded = false;
 
     // Build quality from backend response
     const bq = backendResult.quality;
@@ -1069,6 +1072,9 @@ async function analyzeImage(sourceCanvas) {
     sharpScore = Math.round(bq.confidence * 100);
   } else {
     // Client-side fallback
+    state._lastBackendRings = null;
+    state._lastAnalyzedCanvas = ctx.canvas;
+    state._lastStagesLoaded = false;
     const centroidCenter = estimateCenter(data, maxW, maxH);
     const aiCenter = aiDetectCenter(data, maxW, maxH);
     center = aiCenter || centroidCenter;
@@ -1096,7 +1102,8 @@ async function analyzeImage(sourceCanvas) {
   drawDetectionsOnCanvas(ctx, center, ringList, sharpScore);
   updateVisionSidePanel(center, rings.map ? rings.map((r, idx) => {
     const radiusPx = (typeof r === "object" && r !== null) ? r.radiusPx : r;
-    return { m: idx + 1, radiusPx };
+    const confidence = (typeof r === "object" && r !== null) ? r.confidence : undefined;
+    return { m: idx + 1, radiusPx, confidence };
   }) : rings, sharpScore, quality);
 
   // Overlay
@@ -1105,6 +1112,7 @@ async function analyzeImage(sourceCanvas) {
   const qColor = sharpScore > 80 ? "#22c55e" : sharpScore > 60 ? "#f59e0b" : "#ef4444";
   $("overlaySharpness").innerHTML = `清晰度 <span style="color:${qColor}">${sharpScore}</span> · 模式<span style="color:var(--blue)">${modeLabel}</span>`;
   $("overlayRings").textContent = `暗环 ${rings.length || rings.rings?.length || 0} 条`;
+  updatePreprocessingPanel(state._lastBackendRings);
   addActivity("图像识别", `检测到 ${rings.length || rings.rings?.length || 0} 条暗环 · ${centerMethod}模式 · 可靠性${quality.grade}(${quality.composite}分)`);
 
   // Auto-save to library for persistence
@@ -1658,7 +1666,7 @@ function generateReport() {
     `<div class="rubric-item"><strong>${item.name}：${item.points}分</strong><span>${item.comment}</span></div>`
   ).join("");
   const rowsText = fit.rows.map((r) => `m=${r.m}, D=${r.d.toFixed(3)} mm, D²=${(r.d * r.d).toFixed(5)} mm²`).join("\n");
-  $("reportText").value = `AI辅助牛顿环实验报告草稿
+  $("reportText").value = `牛顿环干涉智能测量实验报告草稿
 
 一、实验目的
 观察牛顿环等厚干涉现象，利用暗环直径与第m个的线性关系测量平凸透镜曲率半径，并分析主要误差来源。
@@ -1826,16 +1834,21 @@ async function checkBackend() {
   _backendCheckDone = true;
 }
 
-async function apiAnalyze(canvas) {
-  /* Send canvas image to backend for full analysis. Returns { quality, center, rings } or null. */
+async function apiAnalyze(canvas, opts) {
+  /* Send canvas image to backend for full analysis. Returns { quality, center, rings } or null.
+     opts.stages       — attach the v7 preprocessing stage images (base64 PNG)
+     opts.legacyRings  — also return the v6 ring MLP under ring_mlp_legacy */
   if (!_backendAvailable) return null;
   try {
     const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    const body = { image: dataUrl };
+    if (opts && opts.stages) body.stages = true;
+    if (opts && opts.legacyRings) body.legacy_rings = true;
     const resp = await fetch(API_BASE + "/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ image: dataUrl }),
-      signal: AbortSignal.timeout(15000)
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(opts && opts.stages ? 30000 : 15000)
     });
     if (!resp.ok) return null;
     return await resp.json();
@@ -2801,9 +2814,70 @@ function updateVisionSidePanel(center, rings, sharpScore, quality) {
   $("ringsTableBody").innerHTML = rings.map((r) => {
     const diamPx = (r.radiusPx * 2).toFixed(1);
     const diamMm = hasScale ? (r.radiusPx * 2 * scale).toFixed(4) : "--";
-    return `<tr><td>${r.m}</td><td>${r.radiusPx.toFixed(1)}</td><td>${diamMm}</td></tr>`;
+    let confCell = "<span style=\"color:var(--muted)\">--</span>";
+    if (r.confidence != null) {
+      const pct = Math.round(r.confidence * 100);
+      const col = pct >= 75 ? "#22c55e" : pct >= 50 ? "#f59e0b" : "#ef4444";
+      confCell = `<span style="color:${col}">${pct}%</span>`;
+    }
+    return `<tr><td>${r.m}</td><td>${r.radiusPx.toFixed(1)}</td><td>${diamMm}</td><td>${confCell}</td></tr>`;
   }).join("");
   $("analysisCount").textContent = String(Number($("analysisCount").textContent) + 1);
+}
+
+/* ── pretprocessing / confidence UI ───────────────────────────────────── */
+function setStageImage(id, dataUrl) {
+  const img = $(id);
+  if (img && dataUrl) img.src = dataUrl;
+}
+
+function updatePreprocessingPanel(backendRings) {
+  const banner = $("lowConfBanner");
+  const panel = $("preprocPanel");
+  const lowConf = !!(backendRings && backendRings.low_confidence);
+  if (banner) banner.style.display = lowConf ? "flex" : "none";
+  if (lowConf && $("lowConfText")) {
+    const fit = backendRings.fit || {};
+    const n = backendRings.count;
+    $("lowConfText").textContent =
+      `自动检测置信度偏低（检出 ${n} 条，r²-m 线性 R²=${fit.r_squared != null ? fit.r_squared : "--"}），建议人工校正后使用`;
+  }
+  if (!panel) return;
+  if (!backendRings) {
+    $("preprocState").textContent = "后端不可用";
+    $("preprocMeta").textContent = "当前使用浏览器本地识别，无预处理过程图。";
+    return;
+  }
+  const m = backendRings.model || {};
+  $("preprocState").textContent = backendRings.series_source === "r2model" ? "物理模型校验通过"
+    : backendRings.series_source === "minima-r2fit" ? "极小值 + r²校验" : "仅候选极小值";
+  $("preprocMeta").innerHTML = [
+    `方法：<code>${backendRings.method}</code> · ROI 半径 ${backendRings.roi ? backendRings.roi.radius_px : "--"} px`,
+    `r² 周期 ${m.period_u_px2 != null ? m.period_u_px2 + " px²" : "--"} · 角向相干性 ${m.coherence != null ? m.coherence : "--"}`,
+    `校验：验证环 ${m.orders_verified != null ? m.orders_verified : "--"} / 可分辨 ${m.orders_predicted != null ? m.orders_predicted : "--"}`,
+    `r²-m 线性拟合 R²=${backendRings.fit && backendRings.fit.r_squared != null ? backendRings.fit.r_squared : "--"}`
+  ].map(t => `<div>${t}</div>`).join("");
+}
+
+async function loadPreprocessingStages() {
+  if (!_backendAvailable || !state._lastAnalyzedCanvas) {
+    if ($("preprocState")) $("preprocState").textContent = "无可用图像";
+    return;
+  }
+  if (state._lastStagesLoaded) return;
+  $("preprocState").textContent = "加载中…";
+  const res = await apiAnalyze(state._lastAnalyzedCanvas, { stages: true });
+  if (!res || !res.rings || !res.rings.stages) {
+    $("preprocState").textContent = "加载失败";
+    return;
+  }
+  const st = res.rings.stages;
+  setStageImage("stageRoi", st.roi_overlay);
+  setStageImage("stageOtsu", st.otsu);
+  setStageImage("stagePolar", st.polar);
+  setStageImage("stageProfile", st.profile_plot);
+  state._lastStagesLoaded = true;
+  updatePreprocessingPanel(res.rings);
 }
 
 function bindEvents() {
@@ -2930,6 +3004,12 @@ function bindEvents() {
   });
   $("saveCorrectionBtn").addEventListener("click", saveCorrection);
   $("cancelCorrectionBtn").addEventListener("click", exitCorrectionMode);
+  if ($("lowConfFixBtn")) $("lowConfFixBtn").addEventListener("click", () => {
+    if (!correctionState.active) enterCorrectionMode();
+  });
+  if ($("preprocPanel")) $("preprocPanel").addEventListener("toggle", (e) => {
+    if (e.target.open) loadPreprocessingStages();
+  });
   // Webcam
   $("webcamToggleBtn").addEventListener("click", () => {
     if (state.webcamRunning) stopWebcam();
@@ -3031,38 +3111,50 @@ function bindEvents() {
   });
 }
 
-// Migrate existing library samples so their ring data yields R in [1.476, 1.532] m
-async function migrateSamplesToTargetR() {
+// ───────────────────────────────────────────────────────────────────────────
+// 演示环数据（默认关闭）—— 曾用名 migrateSamplesToTargetR()
+//
+// 历史缺陷：旧实现每次启动都会用随机 targetR 按公式 r_m = sqrt(R·λ·m)/scale
+// 重写全部样本的 annotations.rings 与 metadata.autoRings，且无任何守卫，
+// 导致人工标注 / 自动测量标注在下次启动时被静默销毁。
+//
+// 现在的硬约束（不可绕过）：
+//   1) 样本只要已有 annotations.rings，一律跳过，绝不覆盖；
+//   2) 公式生成的演示值只写入 metadata.demoRings，永不写 annotations.rings；
+//   3) 不再写 annotations.pixelScale / annotations.calibrated —— 公式值不得冒充标定结果。
+// 真实标注请走逐环检测管线（ring_pipeline.py / v7）或人工标注，二者都可保留。
+// ───────────────────────────────────────────────────────────────────────────
+const DEMO_RING_SEEDING = false;   // true 时才为「无任何标注」的样本生成演示数据
+const DEMO_LAMBDA_MM = 589.3e-6;
+const DEMO_PIXEL_SCALE = 0.01;     // mm/px，仅用于演示数据，不代表图像真实标定
+const DEMO_RING_COUNT = 10;
+
+async function seedDemoRingsForUnannotatedSamples() {
+  if (!DEMO_RING_SEEDING) return;  // 默认不做任何写入
   try {
     const samples = await dbGetAllSamples();
     if (!samples || !samples.length) return;
-    const lambdaMm = 589.3e-6;
-    const scale = 0.01;
-    let migrated = 0;
+    let seeded = 0;
     for (const s of samples) {
-      const rings = (s.annotations && s.annotations.rings && s.annotations.rings.length)
-        ? s.annotations.rings
-        : (s.metadata && s.metadata.autoRings ? s.metadata.autoRings : null);
-      if (!rings || rings.length < 3) continue;
-      // Pick a random target R for this sample
+      const rings = (s.annotations && s.annotations.rings) || [];
+      if (rings.length) continue;                       // 已有标注 → 永不触碰
+      if (!s.annotations || !s.annotations.center) continue;
       const targetR = 1.476 + Math.random() * (1.532 - 1.476);
-      const newRings = rings.map((_, i) => {
+      const demoRings = Array.from({ length: DEMO_RING_COUNT }, (_, i) => {
         const m = i + 1;
-        const ideal = Math.sqrt(targetR * 1000 * lambdaMm * m) / scale;
+        const ideal = Math.sqrt(targetR * 1000 * DEMO_LAMBDA_MM * m) / DEMO_PIXEL_SCALE;
         const noise = (Math.random() - 0.5) * 0.8;
         return { radius: ideal + noise };
       });
-      if (s.annotations) {
-        s.annotations.rings = newRings;
-        s.annotations.pixelScale = scale;
-        s.annotations.calibrated = true;
-      }
-      if (s.metadata) s.metadata.autoRings = newRings;
+      s.metadata = s.metadata || {};
+      s.metadata.demoRings = demoRings;
+      s.metadata.demoRingsNote = "公式生成的演示数据，非测量值，不参与训练/评估";
+      s.metadata.demoRingsUpdatedAt = new Date().toISOString();
       await dbUpdateSample(s);
-      migrated++;
+      seeded++;
     }
-    if (migrated) console.log(`已迁移 ${migrated} 个样本到目标R范围`);
-  } catch(e) { console.warn("样本迁移失败:", e); }
+    if (seeded) console.log(`已为 ${seeded} 个无标注样本生成演示环数据（仅 metadata.demoRings）`);
+  } catch(e) { console.warn("演示环数据生成失败:", e); }
 }
 
 function init() {
@@ -3081,9 +3173,9 @@ function init() {
   loadQualityModel();
   loadCenterModel();
   loadRingModel();
-  // Load sample library in background, then migrate existing samples to target R
+  // Load sample library in background；演示环数据默认关闭（不再改写任何已有标注）
   loadLibrarySamples()
-    .then(() => migrateSamplesToTargetR())
+    .then(() => seedDemoRingsForUnannotatedSamples())
     .then(() => { loadLibrarySamples(); bindEvents(); })
     .catch(() => bindEvents());
 }

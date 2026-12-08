@@ -1,7 +1,7 @@
 {
-  "name": "AI辅助牛顿环实验平台",
-  "short_name": "牛顿环AI",
-  "description": "AI辅助牛顿环实验教学平台 — 预习·仿真·测量·分析·评估",
+  "name": "基于机器视觉与径向剖面分析的牛顿环干涉智能测量系统",
+  "short_name": "牛顿环智能测量",
+  "description": "基于机器视觉与径向剖面分析的牛顿环干涉智能测量系统 — 预习·仿真·测量·分析·评估",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
@@ -27,7 +27,7 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "AI助教问答界面"
+      "label": "智能测量系统 — AI助教问答界面"
     }
   ],
   "categories": ["education", "science"],

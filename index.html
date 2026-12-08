@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AI辅助牛顿环实验教学平台</title>
-  <meta name="description" content="AI辅助牛顿环实验 — 预习·仿真·测量·分析·评估">
+  <title>基于机器视觉与径向剖面分析的牛顿环干涉智能测量系统</title>
+  <meta name="description" content="基于机器视觉与径向剖面分析的牛顿环干涉智能测量系统 — 预习·仿真·测量·分析·评估">
   <meta name="theme-color" content="#2864ad">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,8 +20,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">N</div>
         <div>
-          <h1>牛顿环 AI 实验平台</h1>
-          <p>预习 · 仿真 · 测量 · 分析 · 评估</p>
+          <h1>牛顿环干涉智能测量系统</h1>
+          <p>机器视觉 · 径向剖面分析 · 预习 · 仿真 · 测量 · 分析 · 评估</p>
         </div>
       </div>
       <nav class="nav-tabs" id="navTabs">
@@ -148,6 +148,11 @@
               <div class="overlay-stat" id="overlaySharpness">--</div>
               <div class="overlay-stat" id="overlayRings">--</div>
             </div>
+            <div class="lowconf-banner" id="lowConfBanner" style="display:none">
+              <span class="lowconf-icon">⚠️</span>
+              <span id="lowConfText">自动检测置信度偏低</span>
+              <button class="small-btn" id="lowConfFixBtn">✏️ 进入人工校正</button>
+            </div>
           </section>
           <aside class="panel">
             <h3>识别结果</h3>
@@ -158,10 +163,22 @@
             <div class="metric-list" id="visionMetrics"></div>
             <div class="table-wrap compact">
               <table>
-                <thead><tr><th>第m个</th><th>半径(px)</th><th>直径(mm)</th></tr></thead>
+                <thead><tr><th>第m个</th><th>半径(px)</th><th>直径(mm)</th><th>置信度</th></tr></thead>
                 <tbody id="ringsTableBody"></tbody>
               </table>
             </div>
+            <details class="preproc-panel" id="preprocPanel">
+              <summary>🔬 预处理过程 <span class="pill" id="preprocState">未加载</span></summary>
+              <div class="preproc-body">
+                <div class="preproc-meta" id="preprocMeta">展开后向后端请求本图的四阶段过程图。</div>
+                <div class="preproc-stages">
+                  <figure><img id="stageRoi" alt="ROI 圆域掩膜与环位"><figcaption>① ROI 圆域 + 自动环位</figcaption></figure>
+                  <figure><img id="stageOtsu" alt="OTSU 二值化"><figcaption>② 背景校正 + CLAHE + OTSU</figcaption></figure>
+                  <figure><img id="stagePolar" alt="极坐标展开"><figcaption>③ 极坐标展开（半径 → 下）</figcaption></figure>
+                  <figure><img id="stageProfile" alt="径向剖面与峰值"><figcaption>④ 径向剖面 + 检测峰值</figcaption></figure>
+                </div>
+              </div>
+            </details>
           </aside>
         </div>
       </section>

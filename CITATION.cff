@@ -3,7 +3,7 @@ message: "如果本项目对你的研究有帮助，请按以下方式引用："
 authors:
   - name: "nenu911"
 title: "牛顿环 AI 识别程序"
-version: "6.0.0"
+version: "7.0.0"
 date-released: "2026-08-20"
 repository-code: "https://github.com/nenu911/Newton-rings"
 url: "https://github.com/nenu911/Newton-rings"

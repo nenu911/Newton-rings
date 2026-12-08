@@ -3,49 +3,21 @@
   "thumbnail": "data:image/jpeg;base64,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",
   "width": 720,
   "height": 520,
-  "hasAnnotation": true,
+  "hasAnnotation": false,
   "annotations": {
     "center": {
       "x": 356,
       "y": 273.8
     },
-    "rings": [
-      {
-        "radius": 93.76618031620984
-      },
-      {
-        "radius": 132.47713301609645
-      },
-      {
-        "radius": 162.41716276651917
-      },
-      {
-        "radius": 187.43249740569695
-      },
-      {
-        "radius": 209.91144587220842
-      },
-      {
-        "radius": 230.01498788611323
-      },
-      {
-        "radius": 248.31473873634133
-      },
-      {
-        "radius": 265.725709917459
-      },
-      {
-        "radius": 281.45835520790956
-      }
-    ],
+    "rings": [],
     "quality": "clean",
     "notes": "",
-    "calibrated": true,
-    "pixelScale": 0.01
+    "calibrated": false,
+    "pixelScale": null
   },
   "metadata": {
     "createdAt": "2026-07-26T19:38:42",
-    "updatedAt": "2026-08-20T11:53:11",
+    "updatedAt": "2026-09-14T09:51:32",
     "source": "upload",
     "autoCenter": {
       "x": 356.00200751582275,
@@ -60,36 +32,70 @@
       "x": 359.3706081146652,
       "y": 260.4888772325278
     },
-    "autoRings": [
+    "autoQualityScore": 100,
+    "legacyFormulaRings": [
       {
-        "radius": 93.76618031620984
+        "radius": 92.92367775425541
       },
       {
-        "radius": 132.47713301609645
+        "radius": 132.0636022148606
       },
       {
-        "radius": 162.41716276651917
+        "radius": 161.50017981372267
       },
       {
-        "radius": 187.43249740569695
+        "radius": 186.71259658599084
       },
       {
-        "radius": 209.91144587220842
+        "radius": 208.27755848225627
       },
       {
-        "radius": 230.01498788611323
+        "radius": 228.46693803548027
       },
       {
-        "radius": 248.31473873634133
+        "radius": 246.95657698329623
       },
       {
-        "radius": 265.725709917459
+        "radius": 263.51216412232105
       },
       {
-        "radius": 281.45835520790956
+        "radius": 279.4557731874882
       }
     ],
-    "autoQualityScore": 100
+    "legacyFormulaAutoRings": [
+      {
+        "radius": 92.92367775425541
+      },
+      {
+        "radius": 132.0636022148606
+      },
+      {
+        "radius": 161.50017981372267
+      },
+      {
+        "radius": 186.71259658599084
+      },
+      {
+        "radius": 208.27755848225627
+      },
+      {
+        "radius": 228.46693803548027
+      },
+      {
+        "radius": 246.95657698329623
+      },
+      {
+        "radius": 263.51216412232105
+      },
+      {
+        "radius": 279.4557731874882
+      }
+    ],
+    "legacyFormulaPixelScale": 0.01,
+    "legacyFormulaCalibrated": true,
+    "labelsInvalid": true,
+    "labelsInvalidReason": "公式生成（app.js migrateSamplesToTargetR，2026-09-14 前每次启动随机重写）；非测量值，原件见 metadata.legacyFormulaRings",
+    "labelsInvalidAt": "2026-09-14T09:51:32"
   },
   "tags": [],
   "id": 18
