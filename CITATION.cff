@@ -8,4 +8,4 @@ date-released: "2026-08-20"
 repository-code: "https://github.com/nenu911/Newton-rings"
 url: "https://github.com/nenu911/Newton-rings"
 abstract: "基于 FastAPI 与轻量机器学习的牛顿环图像分析平台，支持圆心定位、条纹识别、质量分类与曲率半径计算。"
-license: MIT
+license: PolyForm-Noncommercial-1.0.0
