@@ -112,6 +112,7 @@ build.bat
 ├── sw.js                   # Service Worker（PWA）
 ├── server.py               # FastAPI 后端入口
 ├── server_models.py        # 模型加载与推理逻辑
+├── ring_pipeline.py        # v7 经典 CV 环纹管线
 ├── models/                 # ML 模型文件
 │   ├── center_model.json
 │   ├── quality_model.json
