@@ -96,7 +96,7 @@ def _detect_rings(arr, cx, cy, with_stages=False):
 app = FastAPI(
     title="Newton's Ring AI Inference Server",
     description="ML-powered Newton's ring experiment analysis API. Serves Phase 2-4 models.",
-    version="7.0.0"
+    version="7.0.1"
 )
 
 app.add_middleware(
@@ -148,7 +148,7 @@ class QualityResponse(BaseModel):
 async def health():
     return {
         "status": "ok",
-        "version": "7.0.0",
+        "version": "7.0.1",
         "models": app.state.model_info,
         "ring_engine": "cv-radial-v7" if ring_pipeline is not None else "ring-mlp-v6",
         "ring_engine_error": _RING_PIPELINE_ERROR,
@@ -490,7 +490,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     print("=" * 60)
-    print("Newton's Ring AI Platform v7.0.0")
+    print("Newton's Ring AI Platform v7.0.1")
     print(f"Frontend : http://localhost:{args.port}/")
     print(f"API docs : http://localhost:{args.port}/docs")
     print("=" * 60)

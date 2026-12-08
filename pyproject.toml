@@ -1,6 +1,6 @@
 [project]
 name = "newton-ring-ai"
-version = "7.0.0"
+version = "7.0.1"
 description = "牛顿环 AI 识别与分析平台（2026 物理实验竞赛 · 命题类题目六）"
 readme = "README.md"
 requires-python = ">=3.13"
