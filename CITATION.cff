@@ -2,10 +2,18 @@ cff-version: 1.2.0
 message: "如果本项目对你的研究有帮助，请按以下方式引用："
 authors:
   - name: "nenu911"
-title: "牛顿环 AI 识别程序"
+title: "基于机器视觉与径向剖面分析的牛顿环干涉智能测量系统"
 version: "7.0.1"
 date-released: "2026-12-08"
 repository-code: "https://github.com/nenu911/Newton-rings"
 url: "https://github.com/nenu911/Newton-rings"
-abstract: "基于 FastAPI 与轻量机器学习的牛顿环图像分析平台，支持圆心定位、条纹识别、质量分类与曲率半径计算。"
+abstract: "面向牛顿环干涉实验的智能测量系统：以经典机器视觉管线（圆域 ROI、平场校正、CLAHE、OTSU、极坐标径向剖面、自适应峰值与 r²–m 物理一致性校验）实现环纹识别（合成集 F1 0.895、环位 MAE 0.16 px），并配套圆心精定位、图像质量分类、逐差法与最小二乘拟合、112 条标注样本库与可解释过程可视化。2026 年第十二届物理实验竞赛全国二等奖（国二）作品。"
+keywords:
+  - "牛顿环"
+  - "等厚干涉"
+  - "曲率半径测量"
+  - "机器视觉"
+  - "径向剖面分析"
+  - "物理实验竞赛"
+notes: "2026 年第十二届物理实验竞赛 · 全国二等奖（国二）作品"
 license: PolyForm-Noncommercial-1.0.0
