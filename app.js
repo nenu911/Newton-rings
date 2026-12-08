@@ -129,9 +129,10 @@ async function dbAddSample(sample) {
 }
 
 async function dbGetAllSamples() {
-  // Load from backend file storage (persistent)
+  // Load from backend file storage (persistent).
+  // 列表接口默认瘦身：不含 imageData（原图按需走 /api/samples/{id}/image 或详情接口）
   try {
-    const resp = await fetch(API_BASE + "/api/samples");
+    const resp = await fetch(API_BASE + "/api/samples?size=500");
     const result = await resp.json();
     if (result.ok && result.samples.length > 0) {
       return result.samples;
@@ -2622,7 +2623,14 @@ function attachDetailEvents(sample) {
 }
 
 async function exportDataset() {
-  const samples = await dbGetAllSamples();
+  // 导出必须带原图：向列表接口要 full=1（瘦身列表不含 imageData）
+  let samples = [];
+  try {
+    const resp = await fetch(API_BASE + "/api/samples?size=500&full=1");
+    const result = await resp.json();
+    if (result.ok) samples = result.samples;
+  } catch(e) { console.warn("[Export] full fetch failed:", e); }
+  if (!samples.length) samples = await dbGetAllSamples();
   if (!samples.length) {
     alert("样本库为空，无数据可导出。");
     return;

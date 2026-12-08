@@ -17,7 +17,7 @@ Endpoints:
   GET  /              — API docs redirect
 """
 
-import sys, os, time, argparse
+import sys, os, time, argparse, base64, re, threading, json
 from pathlib import Path
 
 # PyInstaller compatibility: detect if running as frozen executable
@@ -34,7 +34,7 @@ sys.path.insert(0, str(_get_base_dir()))
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 import numpy as np
 
@@ -42,6 +42,16 @@ from server_models import (
     load_all_models, decode_image,
     predict_quality, predict_center, predict_rings, refine_center, full_analysis
 )
+
+# 推理是纯 CPU 同步计算：端点一律用 def（FastAPI 会丢进线程池），
+# 再用信号量限制同时在跑的推理数，避免多请求把 CPU 打满。
+_INFER_SLOTS = threading.BoundedSemaphore(4)
+
+
+def _guarded(fn, *args, **kwargs):
+    """在信号量保护下执行一次推理，防止并发请求互相拖死。"""
+    with _INFER_SLOTS:
+        return fn(*args, **kwargs)
 
 app = FastAPI(
     title="Newton's Ring AI Inference Server",
@@ -103,7 +113,7 @@ async def health():
     }
 
 @app.post("/api/analyze")
-async def analyze(req: ImageRequest):
+def analyze(req: ImageRequest):
     """Full analysis: quality + center + rings."""
     t0 = time.time()
     app.state.request_count += 1
@@ -115,28 +125,28 @@ async def analyze(req: ImageRequest):
 
     result = {"ok": True, "elapsed_ms": 0}
     if req.quality:
-        result["quality"] = predict_quality(arr)
+        result["quality"] = _guarded(predict_quality, arr)
     if req.center:
-        result["center"] = predict_center(arr)
+        result["center"] = _guarded(predict_center, arr)
     if req.rings:
         h, w = arr.shape
         # Fast centroid as robust starting point for refinement
         wv = 1.0 - arr.mean(axis=1); wh = 1.0 - arr.mean(axis=0)
         cx0 = float(np.average(np.arange(w), weights=wh)) if wh.sum() > 0 else w / 2
         cy0 = float(np.average(np.arange(h), weights=wv)) if wv.sum() > 0 else h / 2
-        cx_ref, cy_ref = refine_center(arr, cx0, cy0, search_range=25)
+        cx_ref, cy_ref = _guarded(refine_center, arr, cx0, cy0, search_range=25)
         if result.get("center"):
             result["center"]["cx_pixel_refined"] = cx_ref
             result["center"]["cy_pixel_refined"] = cy_ref
             result["center"]["cx_centroid"] = cx0
             result["center"]["cy_centroid"] = cy0
-        result["rings"] = predict_rings(arr, cx_ref, cy_ref)
+        result["rings"] = _guarded(predict_rings, arr, cx_ref, cy_ref)
 
     result["elapsed_ms"] = round((time.time() - t0) * 1000, 1)
     return result
 
 @app.post("/api/quality")
-async def quality(req: ImageRequest):
+def quality(req: ImageRequest):
     """Quality classification only."""
     t0 = time.time()
     app.state.request_count += 1
@@ -146,7 +156,7 @@ async def quality(req: ImageRequest):
     except Exception as e:
         raise HTTPException(400, f"Invalid image: {e}")
 
-    q = predict_quality(arr)
+    q = _guarded(predict_quality, arr)
     return {
         "ok": True,
         "elapsed_ms": round((time.time() - t0) * 1000, 1),
@@ -158,7 +168,7 @@ async def quality(req: ImageRequest):
     }
 
 @app.post("/api/center")
-async def center(req: ImageRequest):
+def center(req: ImageRequest):
     """Center detection only."""
     t0 = time.time()
     app.state.request_count += 1
@@ -168,11 +178,11 @@ async def center(req: ImageRequest):
     except Exception as e:
         raise HTTPException(400, f"Invalid image: {e}")
 
-    c = predict_center(arr)
+    c = _guarded(predict_center, arr)
     return {"ok": True, "elapsed_ms": round((time.time() - t0) * 1000, 1), **c}
 
 @app.post("/api/rings")
-async def rings(req: ImageRequest):
+def rings(req: ImageRequest):
     """Ring detection only."""
     t0 = time.time()
     app.state.request_count += 1
@@ -187,41 +197,101 @@ async def rings(req: ImageRequest):
     wv = 1.0 - arr.mean(axis=1); wh = 1.0 - arr.mean(axis=0)
     cx0 = float(np.average(np.arange(w), weights=wh)) if wh.sum() > 0 else w / 2
     cy0 = float(np.average(np.arange(h), weights=wv)) if wv.sum() > 0 else h / 2
-    cx_ref, cy_ref = refine_center(arr, cx0, cy0, search_range=25)
-    r = predict_rings(arr, cx_ref, cy_ref)
+    cx_ref, cy_ref = _guarded(refine_center, arr, cx0, cy0, search_range=25)
+    r = _guarded(predict_rings, arr, cx_ref, cy_ref)
     return {"ok": True, "elapsed_ms": round((time.time() - t0) * 1000, 1), **r}
-
-import json
-from pathlib import Path
 
 # ── Sample Library (File Storage) ─────────────────────────────────────────
 SAMPLES_DIR = _get_base_dir() / "样本库"
+SLIM_EXCLUDE = ("imageData",)   # 列表接口默认不下发的字段（原图 base64）
 
 def _ensure_samples_dir():
     SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
     (SAMPLES_DIR / "images").mkdir(exist_ok=True)
 
-def _next_id():
+def _sample_files():
     _ensure_samples_dir()
-    existing = [int(f.stem) for f in SAMPLES_DIR.glob("*.json") if f.stem.isdigit()]
+    return [f for f in SAMPLES_DIR.glob("*.json") if f.stem.isdigit()]
+
+def _next_id():
+    existing = [int(f.stem) for f in _sample_files()]
     return max(existing) + 1 if existing else 1
 
+def _read_sample(sample_id):
+    filepath = SAMPLES_DIR / f"{sample_id}.json"
+    if not filepath.exists():
+        return None
+    with open(filepath, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def _slim(sample):
+    """列表项瘦身：去掉原图 base64，保留缩略图并给出取图 URL。"""
+    slim = {k: v for k, v in sample.items() if k not in SLIM_EXCLUDE}
+    sid = sample.get("id")
+    if sid is not None:
+        slim["imageUrl"] = f"/api/samples/{sid}/image"
+    slim["hasImage"] = bool(sample.get("imageData"))
+    return slim
+
 @app.get("/api/samples")
-async def list_samples():
-    """返回所有样本列表"""
-    _ensure_samples_dir()
+def list_samples(page: int = 1, size: int = 50, full: bool = False):
+    """样本列表（分页 + 默认瘦身）。
+
+    - 默认每页 50 条，不含 imageData（原图用 /api/samples/{id}/image 取）
+    - full=true 时返回完整样本，供「导出数据集 / 重训」使用
+    """
+    files = sorted(_sample_files(), key=lambda p: p.stat().st_mtime, reverse=True)
+    total = len(files)
+    size = max(1, min(size, 500))
+    page = max(1, page)
+    start = (page - 1) * size
     samples = []
-    for f in sorted(SAMPLES_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
-        if f.stem.isdigit():
-            with open(f, 'r', encoding='utf-8') as fp:
-                try:
-                    samples.append(json.load(fp))
-                except:
-                    pass
-    return {"ok": True, "samples": samples, "count": len(samples)}
+    for f in files[start:start + size]:
+        try:
+            with open(f, "r", encoding="utf-8") as fp:
+                data = json.load(fp)
+        except Exception:
+            continue
+        samples.append(data if full else _slim(data))
+    return {
+        "ok": True, "samples": samples, "count": total,
+        "page": page, "size": size, "returned": len(samples),
+        "has_more": start + len(samples) < total,
+    }
+
+@app.get("/api/samples/count")
+def sample_count():
+    """获取样本数量"""
+    return {"ok": True, "count": len(_sample_files())}
+
+@app.get("/api/samples/{sample_id}")
+def get_sample(sample_id: int):
+    """获取单个样本（完整，含原图 base64）"""
+    sample = _read_sample(sample_id)
+    if sample is None:
+        raise HTTPException(404, f"Sample #{sample_id} not found")
+    return {"ok": True, "sample": sample}
+
+@app.get("/api/samples/{sample_id}/image")
+def get_sample_image(sample_id: int):
+    """取样本原图（从 JSON 内嵌 base64 解码后按二进制返回，可被 <img> 直接用）"""
+    sample = _read_sample(sample_id)
+    if sample is None:
+        raise HTTPException(404, f"Sample #{sample_id} not found")
+    raw = sample.get("imageData") or sample.get("thumbnail")
+    if not raw:
+        raise HTTPException(404, f"Sample #{sample_id} has no image")
+    m = re.match(r"data:([\w/.+-]+);base64,(.*)", raw, re.S)
+    media_type, b64 = (m.group(1), m.group(2)) if m else ("image/jpeg", raw)
+    try:
+        payload = base64.b64decode(b64)
+    except Exception as e:
+        raise HTTPException(400, f"Bad image payload: {e}")
+    return Response(content=payload, media_type=media_type,
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 @app.post("/api/samples")
-async def create_sample(req: ImageRequest):
+def create_sample(req: ImageRequest):
     """保存新样本到文件系统"""
     _ensure_samples_dir()
     sample_id = _next_id()
@@ -258,7 +328,7 @@ async def create_sample(req: ImageRequest):
     return {"ok": True, "id": sample_id}
 
 @app.put("/api/samples/{sample_id}")
-async def update_sample(sample_id: int, req: ImageRequest):
+def update_sample(sample_id: int, req: ImageRequest):
     """更新已有样本"""
     _ensure_samples_dir()
     filepath = SAMPLES_DIR / f"{sample_id}.json"
@@ -277,31 +347,13 @@ async def update_sample(sample_id: int, req: ImageRequest):
         raise HTTPException(400, f"Update failed: {e}")
 
 @app.delete("/api/samples/{sample_id}")
-async def delete_sample(sample_id: int):
+def delete_sample(sample_id: int):
     """删除样本"""
     _ensure_samples_dir()
     filepath = SAMPLES_DIR / f"{sample_id}.json"
     if filepath.exists():
         filepath.unlink()
     return {"ok": True, "deleted": sample_id}
-
-@app.get("/api/samples/count")
-async def sample_count():
-    """获取样本数量"""
-    _ensure_samples_dir()
-    count = len([f for f in SAMPLES_DIR.glob("*.json") if f.stem.isdigit()])
-    return {"ok": True, "count": count}
-
-@app.get("/api/samples/{sample_id}")
-async def get_sample(sample_id: int):
-    """获取单个样本"""
-    _ensure_samples_dir()
-    filepath = SAMPLES_DIR / f"{sample_id}.json"
-    if not filepath.exists():
-        raise HTTPException(404, f"Sample #{sample_id} not found")
-    with open(filepath, 'r', encoding='utf-8') as f:
-        sample = json.load(f)
-    return {"ok": True, "sample": sample}
 
 # ── Static Files Serving ───────────────────────────────────────────────────
 PROJECT_DIR = _get_base_dir()

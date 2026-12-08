@@ -1,4 +1,4 @@
-const CACHE = "newton-rings-v4";
+const CACHE = "newton-rings-v5";
 const ASSETS = [
   "./",
   "./index.html",
